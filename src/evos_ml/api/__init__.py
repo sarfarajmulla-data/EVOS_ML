@@ -1,0 +1,1 @@
+"""Standalone prediction API."""

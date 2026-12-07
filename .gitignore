@@ -1,0 +1,22 @@
+.env
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.cache/
+.coverage
+htmlcov/
+build/
+dist/
+
+# Downloaded datasets are retained locally and never committed.
+/data/raw/
+/data/interim/
+/data/processed/
+
+# Generated experiment outputs (model files, plots, and machine reports).
+/artifacts/models/
+/artifacts/metrics/
+/artifacts/reports/
