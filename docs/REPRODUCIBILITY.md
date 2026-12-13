@@ -41,7 +41,8 @@ Python 3.11 the code and tests work, but train your own model file first.
 
 The seed is 42. A second full run matched every metric to within floating-point
 rounding (relative difference about 5e-15). The artifact hash differs each time
-because the bundle stores its training time. The model file is about 36 MB. Model provenance, package versions and the artifact SHA-256 are
+because the bundle stores its training time. The model file is about 53 MB (GitHub warns above 50 MB
+and rejects above 100 MB). Model provenance, package versions and the artifact SHA-256 are
 in `artifacts/final/evaluation.json`. Joblib files can run code when loaded:
 load only artifacts you built or trust.
 

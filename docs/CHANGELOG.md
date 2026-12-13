@@ -5,7 +5,7 @@
 History older than 23 hours now uses the settled published values. The forest
 moved little (79.7 to 79.3 kW); previous-day and previous-week improved (110 to
 103 kW and 112 to 106 kW), so the comparison is fairer. Chosen on validation
-months. The model file is compressed harder (57 to 36 MB).
+months. The model file is compressed harder (57 to 53 MB).
 
 ## 1.1.0 (December 2026)
 

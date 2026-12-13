@@ -171,7 +171,7 @@ def main() -> None:
     joblib.dump(
         {**metadata, "model": result["selected_model_object"]},
         bundle_path,
-        compress=("xz", 3),  # keeps the forest under GitHub's 50 MB warning
+        compress=("xz", 3),  # about 53 MB; GitHub rejects files above 100 MB
     )
     report = {
         **metadata,
