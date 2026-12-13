@@ -21,3 +21,6 @@ dist/
 /artifacts/metrics/
 /artifacts/reports/
 /artifacts/audit_runs/
+
+# Held-out predictions contain dataset values; regenerate with scripts/train_final.py.
+/artifacts/final/test_predictions.parquet

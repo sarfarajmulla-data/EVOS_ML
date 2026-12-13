@@ -1,4 +1,4 @@
-"""FastAPI application for the trained MP-EVData A1 experiment."""
+"""FastAPI application: station forecasts plus the earlier research experiments."""
 
 from __future__ import annotations
 
@@ -13,6 +13,8 @@ import joblib
 import pandas as pd
 from fastapi import FastAPI, HTTPException
 
+from evos_ml import forecaster
+from evos_ml.api.forecast_routes import router as forecast_router
 from evos_ml.api.schemas import (
     BatchPredictionRequest,
     BatchPredictionResponse,
@@ -46,14 +48,15 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(
     title="EVOS ML Engine",
-    version="0.2.0",
+    version="1.0.0",
     description=(
-        "A 15-minute MP-EVData A1 station-load experiment with separate "
-        "source-specific daily session-energy experiments."
+        "Next-hour station charging-power forecasts and a station registry. "
+        "The /predict and session-energy routes are earlier research experiments."
     ),
     lifespan=lifespan,
 )
 app.include_router(session_energy_router)
+app.include_router(forecast_router)
 
 
 @lru_cache(maxsize=1)
@@ -98,6 +101,23 @@ def _require_bundle() -> dict[str, Any]:
 
 @app.get("/health")
 def health() -> dict[str, object]:
+    return {**_legacy_health(), "forecaster": _forecaster_health()}
+
+
+def _forecaster_health() -> dict[str, object]:
+    try:
+        bundle = forecaster.load_bundle()
+    except forecaster.ForecastError as error:
+        return {"model_available": False, "reason": error.code}
+    return {
+        "model_available": True,
+        "model_name": bundle["model_name"],
+        "model_version": bundle["model_version"],
+        "operationally_validated": bundle["approval"]["operational"],
+    }
+
+
+def _legacy_health() -> dict[str, object]:
     session_energy_status = {
         dataset: _session_energy_model_health(dataset)
         for dataset in SESSION_ENERGY_MODEL_PATHS
@@ -142,8 +162,7 @@ def _session_energy_model_health(dataset: str) -> dict[str, object]:
     }
 
 
-@app.get("/v1/model")
-@app.get("/metadata", include_in_schema=True)
+@app.get("/metadata", deprecated=True)
 def model_metadata() -> dict[str, object]:
     bundle = _require_bundle()
     return {
@@ -173,8 +192,8 @@ def model_metadata() -> dict[str, object]:
     }
 
 
-@app.post("/v1/predict", response_model=PredictionResponse)
-@app.post("/predict", response_model=PredictionResponse)
+@app.post("/v1/predict", response_model=PredictionResponse, deprecated=True)
+@app.post("/predict", response_model=PredictionResponse, deprecated=True)
 def predict(request: PredictionRequest) -> PredictionResponse:
     bundle = _require_bundle()
     return _predict_one(request, bundle)

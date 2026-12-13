@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import threading
 import time
@@ -90,6 +91,64 @@ def get_pois(
     ):
         raise ValueError("Open Charge Map returned an invalid POI structure")
     return response
+
+
+def read_export(
+    export_dir: Path, country: str = "IN"
+) -> tuple[list[dict[str, Any]], dict[str, Any], dict[str, Any]]:
+    """Read a local checkout of github.com/openchargemap/ocm-export."""
+    files = sorted((export_dir / "data" / country).glob("OCM-*.json"))
+    if not files:
+        raise FileNotFoundError(f"No OCM export files under {export_dir}")
+    pois = [json.loads(path.read_text(encoding="utf-8-sig")) for path in files]
+    reference = json.loads(
+        (export_dir / "data" / "referencedata.json").read_text(encoding="utf-8-sig")
+    )
+    run_info = {
+        "method": "ocm-export",
+        "source_url": "https://github.com/openchargemap/ocm-export",
+        "requests_or_partitions": f"data/{country} ({len(files)} files)",
+        "truncation_warning": None,
+    }
+    return pois, reference, run_info
+
+
+def get_india_pois(
+    cache_dir: Path, *, page_size: int = 500, max_pages: int = 100
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Page through all Indian POIs by ascending ID (needs an API key)."""
+    pois: list[dict[str, Any]] = []
+    last_id, requests, truncated = 0, 0, None
+    while True:
+        page = _cached_request(
+            cache_dir,
+            "poi",
+            {
+                "output": "json",
+                "countrycode": "IN",
+                "maxresults": page_size,
+                "sortby": "id_asc",
+                "greaterthanid": last_id,
+            },
+        )
+        requests += 1
+        if not isinstance(page, list):
+            raise ValueError("Open Charge Map returned an invalid POI structure")
+        new = [item for item in page if item.get("ID", 0) > last_id]
+        pois.extend(new)
+        if len(page) < page_size:
+            break
+        if not new or requests >= max_pages:
+            truncated = "Stopped before a short page; results may be incomplete"
+            break
+        last_id = max(item["ID"] for item in new)
+    run_info = {
+        "method": "ocm-api",
+        "source_url": f"{BASE_URL}/poi",
+        "requests_or_partitions": f"{requests} pages of up to {page_size}",
+        "truncation_warning": truncated,
+    }
+    return pois, run_info
 
 
 def get_reference_data(cache_dir: Path) -> dict[str, Any] | list[Any]:

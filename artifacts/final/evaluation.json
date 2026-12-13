@@ -1,0 +1,3951 @@
+{
+  "model_name": "random_forest",
+  "model_version": "evos-mh-1.2.0",
+  "trained_at_utc": "2026-12-13T12:15:49.190219+00:00",
+  "target": "session-derived average charging power (kW) per station for each of the next four 15-minute intervals; not metered telemetry",
+  "history_definition": "Power as known at issue time. In training and testing: finished sessions at their real average power, connected cars at the average of sessions already finished; slots at least 23 hours old at their published value.",
+  "unit": "kW",
+  "interval_minutes": 15,
+  "history_intervals": 672,
+  "horizon_minutes": [
+    15,
+    30,
+    45,
+    60
+  ],
+  "feature_names": [
+    "power_now",
+    "power_15m_ago",
+    "power_1h_ago",
+    "yesterday_next_15m",
+    "yesterday_next_60m",
+    "last_week_next_15m",
+    "last_week_next_60m",
+    "mean_last_1h",
+    "mean_last_24h",
+    "mean_last_7d_kw",
+    "hour_sin",
+    "hour_cos",
+    "day_of_week",
+    "is_weekend"
+  ],
+  "target_transform": "(future kW - current kW) / max(7-day mean kW, 1)",
+  "prediction_bounds_kw": {
+    "minimum": 0.0,
+    "maximum": "5 x the station largest value before the test period"
+  },
+  "model_config": {
+    "n_estimators": 100,
+    "max_samples": 0.5,
+    "random_state": 42,
+    "n_jobs": -1,
+    "min_samples_leaf": 10,
+    "max_features": 0.5
+  },
+  "selection_rationale": "random_forest had the lowest mean MAE ratio versus persistence across three rolling-origin validation months (Aug-Oct 2024); the test period was not used for selection.",
+  "training_period": {
+    "from": "2024-01-01",
+    "before": "2024-11-01"
+  },
+  "validation_folds": [
+    [
+      "2024-08-01",
+      "2024-09-01"
+    ],
+    [
+      "2024-09-01",
+      "2024-10-01"
+    ],
+    [
+      "2024-10-01",
+      "2024-11-01"
+    ]
+  ],
+  "test_period": [
+    "2024-11-01",
+    "2025-01-01"
+  ],
+  "approval": {
+    "beats_baselines_on_test": true,
+    "operational": false,
+    "reason": "Research model only: targets are derived from charging sessions (not metered), from eight usable of ten hand-picked stations in one Chinese city, with no Indian ground truth."
+  },
+  "provenance": {
+    "dataset": "MP-EVData",
+    "doi": "10.6084/m9.figshare.29882366.v3",
+    "file": "station-level load Profile 15min.xlsx",
+    "md5": "dd37b02f418562d04779ac53bdfa9131",
+    "licence": "CC BY 4.0 (stated by the publisher; API licence field empty)",
+    "source_time_zone": "not declared; treated as station-local clock time"
+  },
+  "validation_mae_ratio": {
+    "persistence": 1.0,
+    "previous_day": 1.060405313932813,
+    "previous_week": 1.0923857606590661,
+    "linear_regression": 0.800200683737095,
+    "random_forest": 0.6878180626659633
+  },
+  "test_summary": {
+    "persistence": {
+      "mae_ratio_vs_persistence": 1.0,
+      "pooled": {
+        "mae_kw": 173.28424713966027,
+        "rmse_kw": 544.3932101550274,
+        "wape_percent": 41.30064311897671,
+        "r2": 0.6790423163446377
+      }
+    },
+    "previous_day": {
+      "mae_ratio_vs_persistence": 1.0319895414757199,
+      "pooled": {
+        "mae_kw": 103.1155067081478,
+        "rmse_kw": 199.56148332076833,
+        "wape_percent": 24.576594888935794,
+        "r2": 0.956870360913369
+      }
+    },
+    "previous_week": {
+      "mae_ratio_vs_persistence": 1.0281622789279026,
+      "pooled": {
+        "mae_kw": 105.79032783040157,
+        "rmse_kw": 210.851880666514,
+        "wape_percent": 25.21411292303769,
+        "r2": 0.9518521016191918
+      }
+    },
+    "linear_regression": {
+      "mae_ratio_vs_persistence": 0.7801344741581631,
+      "pooled": {
+        "mae_kw": 103.59582789542958,
+        "rmse_kw": 261.2757792526622,
+        "wape_percent": 24.69107485042023,
+        "r2": 0.9260700043523173
+      }
+    },
+    "random_forest": {
+      "mae_ratio_vs_persistence": 0.6577787637758141,
+      "pooled": {
+        "mae_kw": 79.2730322172376,
+        "rmse_kw": 149.26224071791594,
+        "wape_percent": 18.893969109174343,
+        "r2": 0.975871946279894
+      }
+    }
+  },
+  "stations": {
+    "mpev:A1": {
+      "forecast_status": "forecast_available",
+      "validation_mae_ratio_vs_persistence": {
+        "random_forest": 0.7447059474665807,
+        "persistence": 1.0,
+        "previous_day": 0.9636043713547143,
+        "previous_week": 0.9959751910645919
+      },
+      "max_plausible_kw": 7084.0,
+      "data_quality": {
+        "start": "2024-01-01T00:00:00",
+        "end": "2024-12-31T23:45:00",
+        "intervals": 35136,
+        "missing_intervals": 0,
+        "observed_zero_intervals": 601,
+        "mean_kw": 269.8767474954463,
+        "max_kw": 1688.9
+      }
+    },
+    "mpev:A2": {
+      "forecast_status": "forecast_available",
+      "validation_mae_ratio_vs_persistence": {
+        "random_forest": 0.5721228301742077,
+        "persistence": 1.0,
+        "previous_day": 0.7609114759364017,
+        "previous_week": 0.8049703376442203
+      },
+      "max_plausible_kw": 15101.5,
+      "data_quality": {
+        "start": "2024-01-01T00:00:00",
+        "end": "2024-12-31T23:45:00",
+        "intervals": 35136,
+        "missing_intervals": 0,
+        "observed_zero_intervals": 5,
+        "mean_kw": 676.2044655054646,
+        "max_kw": 3020.3
+      }
+    },
+    "mpev:A3": {
+      "forecast_status": "forecast_available",
+      "validation_mae_ratio_vs_persistence": {
+        "random_forest": 0.40390689966352167,
+        "persistence": 1.0,
+        "previous_day": 0.4537948641772529,
+        "previous_week": 0.4743501167558708
+      },
+      "max_plausible_kw": 17094.0,
+      "data_quality": {
+        "start": "2024-01-01T00:00:00",
+        "end": "2024-12-31T23:45:00",
+        "intervals": 35136,
+        "missing_intervals": 0,
+        "observed_zero_intervals": 9806,
+        "mean_kw": 577.8876963797815,
+        "max_kw": 3418.8
+      }
+    },
+    "mpev:A4": {
+      "forecast_status": "forecast_available",
+      "validation_mae_ratio_vs_persistence": {
+        "random_forest": 0.2388480312022789,
+        "persistence": 1.0,
+        "previous_day": 0.3324980926305417,
+        "previous_week": 0.36902250131985487
+      },
+      "max_plausible_kw": 44484.0,
+      "data_quality": {
+        "start": "2024-01-01T00:00:00",
+        "end": "2024-12-31T23:45:00",
+        "intervals": 35136,
+        "missing_intervals": 0,
+        "observed_zero_intervals": 18434,
+        "mean_kw": 1241.9014372723134,
+        "max_kw": 8896.8
+      }
+    },
+    "mpev:A5": {
+      "forecast_status": "forecast_available",
+      "validation_mae_ratio_vs_persistence": {
+        "random_forest": 0.9004595915801229,
+        "persistence": 1.0,
+        "previous_day": 1.7691679057805803,
+        "previous_week": 1.6868428945587501
+      },
+      "max_plausible_kw": 308.0,
+      "data_quality": {
+        "start": "2024-01-01T00:00:00",
+        "end": "2024-12-31T23:45:00",
+        "intervals": 35136,
+        "missing_intervals": 0,
+        "observed_zero_intervals": 13952,
+        "mean_kw": 8.03653233151184,
+        "max_kw": 61.6
+      }
+    },
+    "mpev:A6": {
+      "forecast_status": "forecast_available",
+      "validation_mae_ratio_vs_persistence": {
+        "random_forest": 0.8825249361368749,
+        "persistence": 1.0,
+        "previous_day": 1.8183519171818365,
+        "previous_week": 1.7935064523007838
+      },
+      "max_plausible_kw": 519.0,
+      "data_quality": {
+        "start": "2024-01-01T00:00:00",
+        "end": "2024-12-31T23:45:00",
+        "intervals": 35136,
+        "missing_intervals": 0,
+        "observed_zero_intervals": 1513,
+        "mean_kw": 25.07609574225865,
+        "max_kw": 103.8
+      }
+    },
+    "mpev:A9": {
+      "forecast_status": "forecast_available",
+      "validation_mae_ratio_vs_persistence": {
+        "random_forest": 0.8794242856303373,
+        "persistence": 1.0,
+        "previous_day": 1.3289297862169436,
+        "previous_week": 1.4889897195698525
+      },
+      "max_plausible_kw": 5496.0,
+      "data_quality": {
+        "start": "2024-01-01T00:00:00",
+        "end": "2024-12-31T23:45:00",
+        "intervals": 35136,
+        "missing_intervals": 0,
+        "observed_zero_intervals": 1107,
+        "mean_kw": 559.129983492714,
+        "max_kw": 1099.2
+      }
+    },
+    "mpev:A10": {
+      "forecast_status": "forecast_available",
+      "validation_mae_ratio_vs_persistence": {
+        "random_forest": 0.8805519794737834,
+        "persistence": 1.0,
+        "previous_day": 1.0559840981842323,
+        "previous_week": 1.1254288720586056
+      },
+      "max_plausible_kw": 2871.5,
+      "data_quality": {
+        "start": "2024-09-27T00:00:00",
+        "end": "2024-12-31T23:45:00",
+        "intervals": 9216,
+        "missing_intervals": 0,
+        "observed_zero_intervals": 2132,
+        "mean_kw": 168.61291232638888,
+        "max_kw": 1310.7
+      }
+    }
+  },
+  "environment": {
+    "python": "3.14.6",
+    "scikit_learn": "1.10.0"
+  },
+  "validation": {
+    "persistence": {
+      "rows": 64425,
+      "mae_ratio_vs_persistence": 1.0,
+      "macro_station_mae_kw": 170.24109297585005,
+      "pooled": {
+        "mae_kw": 182.5968839312548,
+        "rmse_kw": 573.8798030138454,
+        "wape_percent": 41.950814806623825,
+        "r2": 0.6950971599410964
+      },
+      "per_horizon": {
+        "15_min": {
+          "mae_kw": 115.14485023386608,
+          "rmse_kw": 349.3825572134595,
+          "wape_percent": 26.44563444690705,
+          "r2": 0.8870768947032899
+        },
+        "30_min": {
+          "mae_kw": 164.24146939656598,
+          "rmse_kw": 502.9893656489152,
+          "wape_percent": 37.72549897063428,
+          "r2": 0.7659009280002633
+        },
+        "45_min": {
+          "mae_kw": 206.99624773077747,
+          "rmse_kw": 630.0824092771956,
+          "wape_percent": 47.55379372900235,
+          "r2": 0.6324869677727052
+        },
+        "60_min": {
+          "mae_kw": 244.00496836380978,
+          "rmse_kw": 738.4319857017097,
+          "wape_percent": 56.09221550886563,
+          "r2": 0.49445532587000196
+        }
+      },
+      "absolute_error_percentiles_kw": {
+        "p50": 39.30028775554818,
+        "p90": 371.18570657617437,
+        "p95": 703.50859453401,
+        "p99": 2466.698767020264
+      },
+      "stations": {
+        "mpev:A1": {
+          "rows": 8820,
+          "mae_ratio_vs_persistence": 1.0,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 83.05379736571032,
+              "rmse_kw": 118.43316436186926,
+              "wape_percent": 36.47973138465037,
+              "r2": 0.6042184228003421,
+              "persistence_mae_kw": 83.05379736571032
+            },
+            "30_min": {
+              "mae_kw": 107.6131367402454,
+              "rmse_kw": 153.82870328161854,
+              "wape_percent": 47.26916983163713,
+              "r2": 0.33196172768364574,
+              "persistence_mae_kw": 107.6131367402454
+            },
+            "45_min": {
+              "mae_kw": 125.91543949388404,
+              "rmse_kw": 178.8724940889874,
+              "wape_percent": 55.314734828067444,
+              "r2": 0.09671135725165525,
+              "persistence_mae_kw": 125.91543949388404
+            },
+            "60_min": {
+              "mae_kw": 139.2556381553164,
+              "rmse_kw": 196.7301646314071,
+              "wape_percent": 61.19665466401241,
+              "r2": -0.09317881001291561,
+              "persistence_mae_kw": 139.2556381553164
+            }
+          }
+        },
+        "mpev:A10": {
+          "rows": 2685,
+          "mae_ratio_vs_persistence": 1.0,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 30.191408285095264,
+              "rmse_kw": 48.59562053605994,
+              "wape_percent": 53.13604898654476,
+              "r2": 0.6216696316992195,
+              "persistence_mae_kw": 30.191408285095264
+            },
+            "30_min": {
+              "mae_kw": 39.37925961848518,
+              "rmse_kw": 62.395403343873795,
+              "wape_percent": 69.13055155313805,
+              "r2": 0.38022779189242095,
+              "persistence_mae_kw": 39.37925961848518
+            },
+            "45_min": {
+              "mae_kw": 44.70192430424989,
+              "rmse_kw": 70.83506850212918,
+              "wape_percent": 78.3106812457132,
+              "r2": 0.20433577642374234,
+              "persistence_mae_kw": 44.70192430424989
+            },
+            "60_min": {
+              "mae_kw": 47.688140052896344,
+              "rmse_kw": 75.17428827605768,
+              "wape_percent": 83.44710469320053,
+              "r2": 0.1044233190264302,
+              "persistence_mae_kw": 47.688140052896344
+            }
+          }
+        },
+        "mpev:A2": {
+          "rows": 8820,
+          "mae_ratio_vs_persistence": 1.0,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 152.49114295506143,
+              "rmse_kw": 227.78137366196182,
+              "wape_percent": 23.343131188877543,
+              "r2": 0.8226722696375315,
+              "persistence_mae_kw": 152.49114295506143
+            },
+            "30_min": {
+              "mae_kw": 207.73838420733543,
+              "rmse_kw": 305.113505864382,
+              "wape_percent": 31.806454624428977,
+              "r2": 0.6815340128109251,
+              "persistence_mae_kw": 207.73838420733543
+            },
+            "45_min": {
+              "mae_kw": 257.33018173589096,
+              "rmse_kw": 373.5799205743505,
+              "wape_percent": 39.40714588661015,
+              "r2": 0.5220859917772167,
+              "persistence_mae_kw": 257.33018173589096
+            },
+            "60_min": {
+              "mae_kw": 301.6166620822164,
+              "rmse_kw": 432.9473542135332,
+              "wape_percent": 46.21303192801455,
+              "r2": 0.35692347219818377,
+              "persistence_mae_kw": 301.6166620822164
+            }
+          }
+        },
+        "mpev:A3": {
+          "rows": 8820,
+          "mae_ratio_vs_persistence": 1.0,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 162.68661867788276,
+              "rmse_kw": 329.5533184990172,
+              "wape_percent": 33.782953315964875,
+              "r2": 0.8569884489481063,
+              "persistence_mae_kw": 162.68661867788276
+            },
+            "30_min": {
+              "mae_kw": 223.59129302951362,
+              "rmse_kw": 442.6791921723109,
+              "wape_percent": 46.4423251419601,
+              "r2": 0.741762528011795,
+              "persistence_mae_kw": 223.59129302951362
+            },
+            "45_min": {
+              "mae_kw": 279.8933705680771,
+              "rmse_kw": 545.8083404716197,
+              "wape_percent": 58.15234686292756,
+              "r2": 0.6071397292222429,
+              "persistence_mae_kw": 279.8933705680771
+            },
+            "60_min": {
+              "mae_kw": 331.4782441793335,
+              "rmse_kw": 641.1489133986804,
+              "wape_percent": 68.94343798685618,
+              "r2": 0.45681806872672337,
+              "persistence_mae_kw": 331.4782441793335
+            }
+          }
+        },
+        "mpev:A4": {
+          "rows": 8820,
+          "mae_ratio_vs_persistence": 1.0,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 295.5464481454085,
+              "rmse_kw": 829.917447598719,
+              "wape_percent": 24.497218497418128,
+              "r2": 0.8781050044545526,
+              "persistence_mae_kw": 295.5464481454085
+            },
+            "30_min": {
+              "mae_kw": 472.03178626301417,
+              "rmse_kw": 1219.824456498764,
+              "wape_percent": 39.12768751159007,
+              "r2": 0.7366261172867096,
+              "persistence_mae_kw": 472.03178626301417
+            },
+            "45_min": {
+              "mae_kw": 637.0956538419974,
+              "rmse_kw": 1539.6031691593903,
+              "wape_percent": 52.81987997172294,
+              "r2": 0.5802688360012022,
+              "persistence_mae_kw": 637.0956538419974
+            },
+            "60_min": {
+              "mae_kw": 785.3867573883401,
+              "rmse_kw": 1810.7440484831002,
+              "wape_percent": 65.16917267605315,
+              "r2": 0.4185720250230385,
+              "persistence_mae_kw": 785.3867573883401
+            }
+          }
+        },
+        "mpev:A5": {
+          "rows": 8820,
+          "mae_ratio_vs_persistence": 1.0,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 3.2013315635962507,
+              "rmse_kw": 5.383811048826369,
+              "wape_percent": 38.34737088191729,
+              "r2": 0.7347768941905619,
+              "persistence_mae_kw": 3.2013315635962507
+            },
+            "30_min": {
+              "mae_kw": 3.883227710160938,
+              "rmse_kw": 6.393435698428675,
+              "wape_percent": 46.52555763128939,
+              "r2": 0.6258392883827951,
+              "persistence_mae_kw": 3.883227710160938
+            },
+            "45_min": {
+              "mae_kw": 4.50983574116317,
+              "rmse_kw": 7.258815978042924,
+              "wape_percent": 54.05977672638349,
+              "r2": 0.5172989376807082,
+              "persistence_mae_kw": 4.50983574116317
+            },
+            "60_min": {
+              "mae_kw": 5.09173762449553,
+              "rmse_kw": 8.03354030225203,
+              "wape_percent": 61.0836483440046,
+              "r2": 0.40823368749433453,
+              "persistence_mae_kw": 5.09173762449553
+            }
+          }
+        },
+        "mpev:A6": {
+          "rows": 8820,
+          "mae_ratio_vs_persistence": 1.0,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 5.16701673669064,
+              "rmse_kw": 7.156321591141058,
+              "wape_percent": 19.184863809160984,
+              "r2": 0.8742676868856848,
+              "persistence_mae_kw": 5.16701673669064
+            },
+            "30_min": {
+              "mae_kw": 6.356769172764326,
+              "rmse_kw": 8.76715993163219,
+              "wape_percent": 23.59924307251053,
+              "r2": 0.8113886562680303,
+              "persistence_mae_kw": 6.356769172764326
+            },
+            "45_min": {
+              "mae_kw": 7.514539362091869,
+              "rmse_kw": 10.281825091816376,
+              "wape_percent": 27.894376142877164,
+              "r2": 0.7406767811970719,
+              "persistence_mae_kw": 7.514539362091869
+            },
+            "60_min": {
+              "mae_kw": 8.67007419827305,
+              "rmse_kw": 11.728039673378621,
+              "wape_percent": 32.191357394437645,
+              "r2": 0.6625165308147075,
+              "persistence_mae_kw": 8.67007419827305
+            }
+          }
+        },
+        "mpev:A9": {
+          "rows": 8820,
+          "mae_ratio_vs_persistence": 1.0,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 129.7292732485458,
+              "rmse_kw": 166.00957385243618,
+              "wape_percent": 23.214061291086402,
+              "r2": 0.5429365317160004,
+              "persistence_mae_kw": 129.7292732485458
+            },
+            "30_min": {
+              "mae_kw": 166.48646339829594,
+              "rmse_kw": 214.49778831786367,
+              "wape_percent": 29.79333623756687,
+              "r2": 0.23685197996043983,
+              "persistence_mae_kw": 166.48646339829594
+            },
+            "45_min": {
+              "mae_kw": 186.12063836102567,
+              "rmse_kw": 241.569130790072,
+              "wape_percent": 33.30973796904815,
+              "r2": 0.03213501790799944,
+              "persistence_mae_kw": 186.12063836102567
+            },
+            "60_min": {
+              "mae_kw": 196.29878102014476,
+              "rmse_kw": 255.01705702703146,
+              "wape_percent": 35.13872337879993,
+              "r2": -0.07848632503559183,
+              "persistence_mae_kw": 196.29878102014476
+            }
+          }
+        }
+      }
+    },
+    "previous_day": {
+      "rows": 64425,
+      "mae_ratio_vs_persistence": 1.060405313932813,
+      "macro_station_mae_kw": 101.8746569924794,
+      "pooled": {
+        "mae_kw": 107.62627908766224,
+        "rmse_kw": 220.0966011113068,
+        "wape_percent": 24.72665472228085,
+        "r2": 0.95515167161394
+      },
+      "per_horizon": {
+        "15_min": {
+          "mae_kw": 107.6651490797063,
+          "rmse_kw": 220.21779123758662,
+          "wape_percent": 24.727750910706657,
+          "r2": 0.9551373236229245
+        },
+        "30_min": {
+          "mae_kw": 107.62129727803215,
+          "rmse_kw": 220.0887713273038,
+          "wape_percent": 24.720109693353827,
+          "r2": 0.9551793802272369
+        },
+        "45_min": {
+          "mae_kw": 107.61328929635484,
+          "rmse_kw": 220.0433552041302,
+          "wape_percent": 24.722284668435684,
+          "r2": 0.9551776574137526
+        },
+        "60_min": {
+          "mae_kw": 107.60538069655567,
+          "rmse_kw": 220.03643850868028,
+          "wape_percent": 24.736480754544953,
+          "r2": 0.9551122586882903
+        }
+      },
+      "absolute_error_percentiles_kw": {
+        "p50": 36.439473684210526,
+        "p90": 287.84748831661454,
+        "p95": 424.6722070317725,
+        "p99": 869.8611779668245
+      },
+      "stations": {
+        "mpev:A1": {
+          "rows": 8820,
+          "mae_ratio_vs_persistence": 0.9636043713547143,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 105.74371219939158,
+              "rmse_kw": 142.17893668141355,
+              "wape_percent": 46.445825946571276,
+              "r2": 0.4296001109020746,
+              "persistence_mae_kw": 83.05379736571032
+            },
+            "30_min": {
+              "mae_kw": 105.67945570209908,
+              "rmse_kw": 142.08508409901916,
+              "wape_percent": 46.41979864740167,
+              "r2": 0.4300673159232251,
+              "persistence_mae_kw": 107.6131367402454
+            },
+            "45_min": {
+              "mae_kw": 105.73480340782324,
+              "rmse_kw": 142.15049372000195,
+              "wape_percent": 46.44936821179635,
+              "r2": 0.42952558785205364,
+              "persistence_mae_kw": 125.91543949388404
+            },
+            "60_min": {
+              "mae_kw": 105.75940037733416,
+              "rmse_kw": 142.17548683786686,
+              "wape_percent": 46.476549086983255,
+              "r2": 0.42904912597774214,
+              "persistence_mae_kw": 139.2556381553164
+            }
+          }
+        },
+        "mpev:A10": {
+          "rows": 2685,
+          "mae_ratio_vs_persistence": 1.0559840981842323,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 41.42400103581624,
+              "rmse_kw": 64.10196965498491,
+              "wape_percent": 72.90510358022763,
+              "r2": 0.341706317400559,
+              "persistence_mae_kw": 30.191408285095264
+            },
+            "30_min": {
+              "mae_kw": 41.476262595359884,
+              "rmse_kw": 64.18144493689738,
+              "wape_percent": 72.81185419326873,
+              "r2": 0.34423854565494516,
+              "persistence_mae_kw": 39.37925961848518
+            },
+            "45_min": {
+              "mae_kw": 41.48976384337469,
+              "rmse_kw": 64.19101688488409,
+              "wape_percent": 72.68348559638035,
+              "r2": 0.3465961251967411,
+              "persistence_mae_kw": 44.70192430424989
+            },
+            "60_min": {
+              "mae_kw": 41.512347206268856,
+              "rmse_kw": 64.2113129446879,
+              "wape_percent": 72.64039192007901,
+              "r2": 0.3465878179707871,
+              "persistence_mae_kw": 47.688140052896344
+            }
+          }
+        },
+        "mpev:A2": {
+          "rows": 8820,
+          "mae_ratio_vs_persistence": 0.7609114759364017,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 163.87148171488286,
+              "rmse_kw": 219.52038946062223,
+              "wape_percent": 25.085217552035477,
+              "r2": 0.8353013766071331,
+              "persistence_mae_kw": 152.49114295506143
+            },
+            "30_min": {
+              "mae_kw": 163.85752945859483,
+              "rmse_kw": 219.43983377983136,
+              "wape_percent": 25.087934978805905,
+              "r2": 0.8352705977148378,
+              "persistence_mae_kw": 207.73838420733543
+            },
+            "45_min": {
+              "mae_kw": 163.88206445354754,
+              "rmse_kw": 219.47409229838635,
+              "wape_percent": 25.09664579006922,
+              "r2": 0.8350511725751533,
+              "persistence_mae_kw": 257.33018173589096
+            },
+            "60_min": {
+              "mae_kw": 163.8962394846642,
+              "rmse_kw": 219.4899545086856,
+              "wape_percent": 25.111816090988043,
+              "r2": 0.8347194401575838,
+              "persistence_mae_kw": 301.6166620822164
+            }
+          }
+        },
+        "mpev:A3": {
+          "rows": 8820,
+          "mae_ratio_vs_persistence": 0.4537948641772529,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 105.48412125179092,
+              "rmse_kw": 207.69274124432366,
+              "wape_percent": 21.904476058234636,
+              "r2": 0.9431981637748184,
+              "persistence_mae_kw": 162.68661867788276
+            },
+            "30_min": {
+              "mae_kw": 105.48765908937031,
+              "rmse_kw": 207.70635109024093,
+              "wape_percent": 21.91092549049353,
+              "r2": 0.9431486742662392,
+              "persistence_mae_kw": 223.59129302951362
+            },
+            "45_min": {
+              "mae_kw": 105.48500260041313,
+              "rmse_kw": 207.70522388461157,
+              "wape_percent": 21.916204901909417,
+              "r2": 0.9431078148446925,
+              "persistence_mae_kw": 279.8933705680771
+            },
+            "60_min": {
+              "mae_kw": 105.45234070445656,
+              "rmse_kw": 207.68943282114685,
+              "wape_percent": 21.932802648710922,
+              "r2": 0.943002436069492,
+              "persistence_mae_kw": 331.4782441793335
+            }
+          }
+        },
+        "mpev:A4": {
+          "rows": 8820,
+          "mae_ratio_vs_persistence": 0.3324980926305417,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 159.53588707690247,
+              "rmse_kw": 402.24774089971237,
+              "wape_percent": 13.223591447052282,
+              "r2": 0.9713645960952294,
+              "persistence_mae_kw": 295.5464481454085
+            },
+            "30_min": {
+              "mae_kw": 159.35471351185956,
+              "rmse_kw": 401.85269175597307,
+              "wape_percent": 13.209240596176256,
+              "r2": 0.9714167375497413,
+              "persistence_mae_kw": 472.03178626301417
+            },
+            "45_min": {
+              "mae_kw": 159.21124661916562,
+              "rmse_kw": 401.63482535719635,
+              "wape_percent": 13.199774454368365,
+              "r2": 0.9714361759666977,
+              "persistence_mae_kw": 637.0956538419974
+            },
+            "60_min": {
+              "mae_kw": 159.19619922648124,
+              "rmse_kw": 401.6219265194066,
+              "wape_percent": 13.209650530983014,
+              "r2": 0.9713966684006698,
+              "persistence_mae_kw": 785.3867573883401
+            }
+          }
+        },
+        "mpev:A5": {
+          "rows": 8820,
+          "mae_ratio_vs_persistence": 1.7691679057805803,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 7.159182219435817,
+              "rmse_kw": 10.417315406561155,
+              "wape_percent": 85.75675787594155,
+              "r2": 0.007013452981106227,
+              "persistence_mae_kw": 3.2013315635962507
+            },
+            "30_min": {
+              "mae_kw": 7.16124117561297,
+              "rmse_kw": 10.419369427983737,
+              "wape_percent": 85.79994888163161,
+              "r2": 0.006260728986415054,
+              "persistence_mae_kw": 3.883227710160938
+            },
+            "45_min": {
+              "mae_kw": 7.163775556446533,
+              "rmse_kw": 10.421884385201704,
+              "wape_percent": 85.87277438169811,
+              "r2": 0.004963106471717493,
+              "persistence_mae_kw": 4.50983574116317
+            },
+            "60_min": {
+              "mae_kw": 7.167807011335593,
+              "rmse_kw": 10.42738103011157,
+              "wape_percent": 85.98946669438668,
+              "r2": 0.0030192522456863324,
+              "persistence_mae_kw": 5.09173762449553
+            }
+          }
+        },
+        "mpev:A6": {
+          "rows": 8820,
+          "mae_ratio_vs_persistence": 1.8183519171818365,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 12.137722916410622,
+              "rmse_kw": 15.749649130558147,
+              "wape_percent": 45.06673250178246,
+              "r2": 0.39101166468461634,
+              "persistence_mae_kw": 5.16701673669064
+            },
+            "30_min": {
+              "mae_kw": 12.137868489573592,
+              "rmse_kw": 15.749922196980934,
+              "wape_percent": 45.06133557513608,
+              "r2": 0.39129512982929826,
+              "persistence_mae_kw": 6.356769172764326
+            },
+            "45_min": {
+              "mae_kw": 12.137334253934156,
+              "rmse_kw": 15.749658085185738,
+              "wape_percent": 45.05444056344909,
+              "r2": 0.39152429824164403,
+              "persistence_mae_kw": 7.514539362091869
+            },
+            "60_min": {
+              "mae_kw": 12.135591244575943,
+              "rmse_kw": 15.748734658399348,
+              "wape_percent": 45.05857112788797,
+              "r2": 0.39145460029768187,
+              "persistence_mae_kw": 8.67007419827305
+            }
+          }
+        },
+        "mpev:A9": {
+          "rows": 8820,
+          "mae_ratio_vs_persistence": 1.3289297862169436,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 219.8891836278651,
+              "rmse_kw": 281.57290002025024,
+              "wape_percent": 39.34748771932576,
+              "r2": -0.31489764933145814,
+              "persistence_mae_kw": 129.7292732485458
+            },
+            "30_min": {
+              "mae_kw": 219.80660196843155,
+              "rmse_kw": 281.4946471567342,
+              "wape_percent": 39.335161946563026,
+              "r2": -0.3143269900413479,
+              "persistence_mae_kw": 166.48646339829594
+            },
+            "45_min": {
+              "mae_kw": 219.80823875472416,
+              "rmse_kw": 281.4865935365305,
+              "wape_percent": 39.33875845705802,
+              "r2": -0.31415724780301035,
+              "persistence_mae_kw": 186.12063836102567
+            },
+            "60_min": {
+              "mae_kw": 219.750244981398,
+              "rmse_kw": 281.45060141963336,
+              "wape_percent": 39.33668375674953,
+              "r2": -0.31365264820854577,
+              "persistence_mae_kw": 196.29878102014476
+            }
+          }
+        }
+      }
+    },
+    "previous_week": {
+      "rows": 64425,
+      "mae_ratio_vs_persistence": 1.0923857606590661,
+      "macro_station_mae_kw": 109.88567199887169,
+      "pooled": {
+        "mae_kw": 116.1395216667226,
+        "rmse_kw": 240.66199271088,
+        "wape_percent": 26.682534007561987,
+        "r2": 0.9463790374991632
+      },
+      "per_horizon": {
+        "15_min": {
+          "mae_kw": 116.13784510466071,
+          "rmse_kw": 240.68998902493271,
+          "wape_percent": 26.673698310009502,
+          "r2": 0.9464084364106029
+        },
+        "30_min": {
+          "mae_kw": 116.12784330894961,
+          "rmse_kw": 240.63581678047956,
+          "wape_percent": 26.67402361480185,
+          "r2": 0.9464200105030487
+        },
+        "45_min": {
+          "mae_kw": 116.1477159689199,
+          "rmse_kw": 240.662650865107,
+          "wape_percent": 26.68292100861854,
+          "r2": 0.9463838746286913
+        },
+        "60_min": {
+          "mae_kw": 116.14468228436017,
+          "rmse_kw": 240.65951110736407,
+          "wape_percent": 26.699507770634888,
+          "r2": 0.9463036705603632
+        }
+      },
+      "absolute_error_percentiles_kw": {
+        "p50": 38.69023704298915,
+        "p90": 310.60203043924815,
+        "p95": 463.9805119471029,
+        "p99": 931.0210306249701
+      },
+      "stations": {
+        "mpev:A1": {
+          "rows": 8820,
+          "mae_ratio_vs_persistence": 0.9959751910645919,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 109.29140343905644,
+              "rmse_kw": 147.39383066789495,
+              "wape_percent": 48.004078880976934,
+              "r2": 0.3869900544891234,
+              "persistence_mae_kw": 83.05379736571032
+            },
+            "30_min": {
+              "mae_kw": 109.28005489044432,
+              "rmse_kw": 147.38106892944566,
+              "wape_percent": 48.001365170644696,
+              "r2": 0.38678892476331406,
+              "persistence_mae_kw": 107.6131367402454
+            },
+            "45_min": {
+              "mae_kw": 109.28902424491748,
+              "rmse_kw": 147.38532179611218,
+              "wape_percent": 48.01073974744357,
+              "r2": 0.38673540511347526,
+              "persistence_mae_kw": 125.91543949388404
+            },
+            "60_min": {
+              "mae_kw": 109.25219903954188,
+              "rmse_kw": 147.35763770117327,
+              "wape_percent": 48.0114786336322,
+              "r2": 0.3866694527991934,
+              "persistence_mae_kw": 139.2556381553164
+            }
+          }
+        },
+        "mpev:A10": {
+          "rows": 2685,
+          "mae_ratio_vs_persistence": 1.1254288720586056,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 44.08099566338775,
+              "rmse_kw": 70.3829771179625,
+              "wape_percent": 77.58134111623299,
+              "r2": 0.206380729123405,
+              "persistence_mae_kw": 30.191408285095264
+            },
+            "30_min": {
+              "mae_kw": 44.19371633185152,
+              "rmse_kw": 70.62491728362038,
+              "wape_percent": 77.58236225877889,
+              "r2": 0.20595921679201046,
+              "persistence_mae_kw": 39.37925961848518
+            },
+            "45_min": {
+              "mae_kw": 44.267336253766224,
+              "rmse_kw": 70.72786829646464,
+              "wape_percent": 77.54935191091793,
+              "r2": 0.20674223492402455,
+              "persistence_mae_kw": 44.70192430424989
+            },
+            "60_min": {
+              "mae_kw": 44.30837252477325,
+              "rmse_kw": 70.75982495796617,
+              "wape_percent": 77.5330175754154,
+              "r2": 0.2065170000384453,
+              "persistence_mae_kw": 47.688140052896344
+            }
+          }
+        },
+        "mpev:A2": {
+          "rows": 8820,
+          "mae_ratio_vs_persistence": 0.8049703376442203,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 173.3270348868404,
+              "rmse_kw": 235.66736514810603,
+              "wape_percent": 26.53266042562885,
+              "r2": 0.8101812397168189,
+              "persistence_mae_kw": 152.49114295506143
+            },
+            "30_min": {
+              "mae_kw": 173.34372541662137,
+              "rmse_kw": 235.66356689402923,
+              "wape_percent": 26.540349574445948,
+              "r2": 0.8100124751996056,
+              "persistence_mae_kw": 207.73838420733543
+            },
+            "45_min": {
+              "mae_kw": 173.40378508276217,
+              "rmse_kw": 235.7326584400502,
+              "wape_percent": 26.554787355103805,
+              "r2": 0.8097072609407988,
+              "persistence_mae_kw": 257.33018173589096
+            },
+            "60_min": {
+              "mae_kw": 173.4158988683695,
+              "rmse_kw": 235.74309108134895,
+              "wape_percent": 26.57039705931359,
+              "r2": 0.8093352423646593,
+              "persistence_mae_kw": 301.6166620822164
+            }
+          }
+        },
+        "mpev:A3": {
+          "rows": 8820,
+          "mae_ratio_vs_persistence": 0.4743501167558708,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 110.2600028252744,
+              "rmse_kw": 217.75572397908564,
+              "wape_percent": 22.89621948219151,
+              "r2": 0.937560574564138,
+              "persistence_mae_kw": 162.68661867788276
+            },
+            "30_min": {
+              "mae_kw": 110.26354061141403,
+              "rmse_kw": 217.75622859730348,
+              "wape_percent": 22.90292763637743,
+              "r2": 0.9375140730919478,
+              "persistence_mae_kw": 223.59129302951362
+            },
+            "45_min": {
+              "mae_kw": 110.24010891107694,
+              "rmse_kw": 217.72794441177464,
+              "wape_percent": 22.904154673590636,
+              "r2": 0.9374847286240391,
+              "persistence_mae_kw": 279.8933705680771
+            },
+            "60_min": {
+              "mae_kw": 110.26401873640226,
+              "rmse_kw": 217.73993987821876,
+              "wape_percent": 22.93357308186398,
+              "r2": 0.9373525077501411,
+              "persistence_mae_kw": 331.4782441793335
+            }
+          }
+        },
+        "mpev:A4": {
+          "rows": 8820,
+          "mae_ratio_vs_persistence": 0.36902250131985487,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 176.96372196744045,
+              "rmse_kw": 446.50895409333367,
+              "wape_percent": 14.668147732297793,
+              "r2": 0.9647161123302969,
+              "persistence_mae_kw": 295.5464481454085
+            },
+            "30_min": {
+              "mae_kw": 176.83407682477147,
+              "rmse_kw": 446.28106759068265,
+              "wape_percent": 14.658141042105308,
+              "r2": 0.9647470909797251,
+              "persistence_mae_kw": 472.03178626301417
+            },
+            "45_min": {
+              "mae_kw": 176.85725636316857,
+              "rmse_kw": 446.338811472565,
+              "wape_percent": 14.66275746333619,
+              "r2": 0.9647237080506532,
+              "persistence_mae_kw": 637.0956538419974
+            },
+            "60_min": {
+              "mae_kw": 176.79029230290587,
+              "rmse_kw": 446.31148612412466,
+              "wape_percent": 14.669558632297136,
+              "r2": 0.9646769725763525,
+              "persistence_mae_kw": 785.3867573883401
+            }
+          }
+        },
+        "mpev:A5": {
+          "rows": 8820,
+          "mae_ratio_vs_persistence": 1.6868428945587501,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 6.825483934134303,
+              "rmse_kw": 9.969517374945445,
+              "wape_percent": 81.75952995533781,
+              "r2": 0.09054753003163662,
+              "persistence_mae_kw": 3.2013315635962507
+            },
+            "30_min": {
+              "mae_kw": 6.829208127155387,
+              "rmse_kw": 9.973881313055669,
+              "wape_percent": 81.8218090751288,
+              "r2": 0.08942028476081898,
+              "persistence_mae_kw": 3.883227710160938
+            },
+            "45_min": {
+              "mae_kw": 6.83208168328831,
+              "rmse_kw": 9.977548525867078,
+              "wape_percent": 81.89673229201037,
+              "r2": 0.08800096483382902,
+              "persistence_mae_kw": 4.50983574116317
+            },
+            "60_min": {
+              "mae_kw": 6.831704898419631,
+              "rmse_kw": 9.97681772714631,
+              "wape_percent": 81.95737690753919,
+              "r2": 0.0873161606384596,
+              "persistence_mae_kw": 5.09173762449553
+            }
+          }
+        },
+        "mpev:A6": {
+          "rows": 8820,
+          "mae_ratio_vs_persistence": 1.7935064523007838,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 11.972757732974875,
+              "rmse_kw": 15.689339691422877,
+              "wape_percent": 44.45422537460504,
+              "r2": 0.395666679494058,
+              "persistence_mae_kw": 5.16701673669064
+            },
+            "30_min": {
+              "mae_kw": 11.9715502997549,
+              "rmse_kw": 15.688703893300518,
+              "wape_percent": 44.44388616298377,
+              "r2": 0.39601787813540823,
+              "persistence_mae_kw": 6.356769172764326
+            },
+            "45_min": {
+              "mae_kw": 11.970504977641635,
+              "rmse_kw": 15.68800734238385,
+              "wape_percent": 44.435161275616316,
+              "r2": 0.3962786310722929,
+              "persistence_mae_kw": 7.514539362091869
+            },
+            "60_min": {
+              "mae_kw": 11.970075519245668,
+              "rmse_kw": 15.68789505279157,
+              "wape_percent": 44.44402323052768,
+              "r2": 0.39614731359474364,
+              "persistence_mae_kw": 8.67007419827305
+            }
+          }
+        },
+        "mpev:A9": {
+          "rows": 8820,
+          "mae_ratio_vs_persistence": 1.4889897195698525,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 246.26018450130528,
+              "rmse_kw": 311.8524131583423,
+              "wape_percent": 44.06637664280314,
+              "r2": -0.6129037788379434,
+              "persistence_mae_kw": 129.7292732485458
+            },
+            "30_min": {
+              "mae_kw": 246.2710611572826,
+              "rmse_kw": 311.86503969154836,
+              "wape_percent": 44.07106968863881,
+              "r2": -0.6132308935369781,
+              "persistence_mae_kw": 166.48646339829594
+            },
+            "45_min": {
+              "mae_kw": 246.32320284783674,
+              "rmse_kw": 311.8919854340791,
+              "wape_percent": 44.08410273471469,
+              "r2": -0.6133936148704238,
+              "persistence_mae_kw": 186.12063836102567
+            },
+            "60_min": {
+              "mae_kw": 246.3571231000684,
+              "rmse_kw": 311.9080358785498,
+              "wape_percent": 44.099483226652794,
+              "r2": -0.6133526672582765,
+              "persistence_mae_kw": 196.29878102014476
+            }
+          }
+        }
+      }
+    },
+    "linear_regression": {
+      "rows": 64425,
+      "mae_ratio_vs_persistence": 0.800200683737095,
+      "macro_station_mae_kw": 102.10479232801399,
+      "pooled": {
+        "mae_kw": 108.590327570385,
+        "rmse_kw": 273.72053066445295,
+        "wape_percent": 24.948140535689006,
+        "r2": 0.9306359671649083
+      },
+      "per_horizon": {
+        "15_min": {
+          "mae_kw": 84.79377667837738,
+          "rmse_kw": 220.8057124268693,
+          "wape_percent": 19.474819906010048,
+          "r2": 0.9548974617491559
+        },
+        "30_min": {
+          "mae_kw": 115.94319617190256,
+          "rmse_kw": 314.9209246128088,
+          "wape_percent": 26.631611029209484,
+          "r2": 0.908233298506784
+        },
+        "45_min": {
+          "mae_kw": 124.16843455558046,
+          "rmse_kw": 315.1660622463927,
+          "wape_percent": 28.52554183585453,
+          "r2": 0.9080489008507664
+        },
+        "60_min": {
+          "mae_kw": 109.45590287567964,
+          "rmse_kw": 228.97973149975132,
+          "wape_percent": 25.161881473109805,
+          "r2": 0.9513892163147826
+        }
+      },
+      "absolute_error_percentiles_kw": {
+        "p50": 36.97715174460722,
+        "p90": 254.45846999028402,
+        "p95": 392.6187479256831,
+        "p99": 1117.6651200268564
+      },
+      "stations": {
+        "mpev:A1": {
+          "rows": 8820,
+          "mae_ratio_vs_persistence": 0.7718688129851466,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 70.27817341621993,
+              "rmse_kw": 96.25435994309804,
+              "wape_percent": 30.868292236401018,
+              "r2": 0.7385734272357236,
+              "persistence_mae_kw": 83.05379736571032
+            },
+            "30_min": {
+              "mae_kw": 88.22816784086498,
+              "rmse_kw": 120.27671092521166,
+              "wape_percent": 38.754304315751355,
+              "r2": 0.591596295498285,
+              "persistence_mae_kw": 107.6131367402454
+            },
+            "45_min": {
+              "mae_kw": 94.00352939629491,
+              "rmse_kw": 127.44915323738304,
+              "wape_percent": 41.29581187469118,
+              "r2": 0.5414218758727669,
+              "persistence_mae_kw": 125.91543949388404
+            },
+            "60_min": {
+              "mae_kw": 93.97996154550567,
+              "rmse_kw": 125.06443172432196,
+              "wape_percent": 41.30001002632947,
+              "r2": 0.5582089411602038,
+              "persistence_mae_kw": 139.2556381553164
+            }
+          }
+        },
+        "mpev:A10": {
+          "rows": 2685,
+          "mae_ratio_vs_persistence": 0.8452975999613015,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 27.039710181428532,
+              "rmse_kw": 42.46740229594176,
+              "wape_percent": 47.58914692600356,
+              "r2": 0.7110728648113056,
+              "persistence_mae_kw": 30.191408285095264
+            },
+            "30_min": {
+              "mae_kw": 33.64506679686971,
+              "rmse_kw": 51.83600441729969,
+              "wape_percent": 59.0641380067482,
+              "r2": 0.5722500759442511,
+              "persistence_mae_kw": 39.37925961848518
+            },
+            "45_min": {
+              "mae_kw": 37.10143742070095,
+              "rmse_kw": 56.29551301983142,
+              "wape_percent": 64.99583373268926,
+              "r2": 0.4974482880817128,
+              "persistence_mae_kw": 44.70192430424989
+            },
+            "60_min": {
+              "mae_kw": 38.20876062470879,
+              "rmse_kw": 58.17066832916997,
+              "wape_percent": 66.85961005211952,
+              "r2": 0.4637439143429961,
+              "persistence_mae_kw": 47.688140052896344
+            }
+          }
+        },
+        "mpev:A2": {
+          "rows": 8820,
+          "mae_ratio_vs_persistence": 0.6435588179678502,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 113.53339306388418,
+              "rmse_kw": 160.00347903050366,
+              "wape_percent": 17.379533245348284,
+              "r2": 0.9125018054540868,
+              "persistence_mae_kw": 152.49114295506143
+            },
+            "30_min": {
+              "mae_kw": 148.17767996800256,
+              "rmse_kw": 213.28408030930294,
+              "wape_percent": 22.687221103787767,
+              "r2": 0.8443829878811409,
+              "persistence_mae_kw": 207.73838420733543
+            },
+            "45_min": {
+              "mae_kw": 159.83756708109166,
+              "rmse_kw": 230.43005104278686,
+              "wape_percent": 24.477277720147438,
+              "r2": 0.8181719247164394,
+              "persistence_mae_kw": 257.33018173589096
+            },
+            "60_min": {
+              "mae_kw": 149.3855660357382,
+              "rmse_kw": 198.9418235661858,
+              "wape_percent": 22.888523084683843,
+              "r2": 0.8642172290202769,
+              "persistence_mae_kw": 301.6166620822164
+            }
+          }
+        },
+        "mpev:A3": {
+          "rows": 8820,
+          "mae_ratio_vs_persistence": 0.5608582807854005,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 108.67901573095472,
+              "rmse_kw": 205.0400404651282,
+              "wape_percent": 22.5679170462899,
+              "r2": 0.9446398706447401,
+              "persistence_mae_kw": 162.68661867788276
+            },
+            "30_min": {
+              "mae_kw": 148.72523439555658,
+              "rmse_kw": 286.6850508001265,
+              "wape_percent": 30.891836614142825,
+              "r2": 0.8916943436677098,
+              "persistence_mae_kw": 223.59129302951362
+            },
+            "45_min": {
+              "mae_kw": 153.63239540123564,
+              "rmse_kw": 294.3360179853186,
+              "wape_percent": 31.919599698350474,
+              "r2": 0.8857530548744471,
+              "persistence_mae_kw": 279.8933705680771
+            },
+            "60_min": {
+              "mae_kw": 119.77787696046855,
+              "rmse_kw": 198.93244638732173,
+              "wape_percent": 24.912339730971112,
+              "r2": 0.9477075800077849,
+              "persistence_mae_kw": 331.4782441793335
+            }
+          }
+        },
+        "mpev:A4": {
+          "rows": 8820,
+          "mae_ratio_vs_persistence": 0.4930388378935702,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 183.019651984193,
+              "rmse_kw": 503.6943843989585,
+              "wape_percent": 15.17011093218193,
+              "r2": 0.9550995902918008,
+              "persistence_mae_kw": 295.5464481454085
+            },
+            "30_min": {
+              "mae_kw": 282.36405264201926,
+              "rmse_kw": 736.3337875603395,
+              "wape_percent": 23.405738210449787,
+              "r2": 0.9040317685153888,
+              "persistence_mae_kw": 472.03178626301417
+            },
+            "45_min": {
+              "mae_kw": 298.7242218272258,
+              "rmse_kw": 720.4971712700553,
+              "wape_percent": 24.76641842776338,
+              "r2": 0.9080782713237978,
+              "persistence_mae_kw": 637.0956538419974
+            },
+            "60_min": {
+              "mae_kw": 224.48222067704674,
+              "rmse_kw": 481.3316588836587,
+              "wape_percent": 18.626900013763226,
+              "r2": 0.958916196231216,
+              "persistence_mae_kw": 785.3867573883401
+            }
+          }
+        },
+        "mpev:A5": {
+          "rows": 8820,
+          "mae_ratio_vs_persistence": 1.0789961584858512,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 3.6562245592886566,
+              "rmse_kw": 5.2969081885532034,
+              "wape_percent": 43.79633799790301,
+              "r2": 0.7432699955551365,
+              "persistence_mae_kw": 3.2013315635962507
+            },
+            "30_min": {
+              "mae_kw": 4.32016845482812,
+              "rmse_kw": 6.147145581359429,
+              "wape_percent": 51.76061292930305,
+              "r2": 0.6541111386523002,
+              "persistence_mae_kw": 3.883227710160938
+            },
+            "45_min": {
+              "mae_kw": 4.780977386186163,
+              "rmse_kw": 6.758293359060288,
+              "wape_percent": 57.30997421304114,
+              "r2": 0.5815719790307795,
+              "persistence_mae_kw": 4.50983574116317
+            },
+            "60_min": {
+              "mae_kw": 5.0980891681795635,
+              "rmse_kw": 7.16958476871428,
+              "wape_percent": 61.15984540863153,
+              "r2": 0.5286708579829785,
+              "persistence_mae_kw": 5.09173762449553
+            }
+          }
+        },
+        "mpev:A6": {
+          "rows": 8820,
+          "mae_ratio_vs_persistence": 1.052105033203589,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 5.88614376958888,
+              "rmse_kw": 7.699520068433563,
+              "wape_percent": 21.85494499733902,
+              "r2": 0.8544559289183723,
+              "persistence_mae_kw": 5.16701673669064
+            },
+            "30_min": {
+              "mae_kw": 6.969207827047461,
+              "rmse_kw": 9.19030722489797,
+              "wape_percent": 25.87289628794478,
+              "r2": 0.7927426168083342,
+              "persistence_mae_kw": 6.356769172764326
+            },
+            "45_min": {
+              "mae_kw": 7.771896962866417,
+              "rmse_kw": 10.24101443977049,
+              "wape_percent": 28.849701462676304,
+              "r2": 0.7427313087192691,
+              "persistence_mae_kw": 7.514539362091869
+            },
+            "60_min": {
+              "mae_kw": 8.138177311355195,
+              "rmse_kw": 10.589970108025353,
+              "wape_percent": 30.216462786595415,
+              "r2": 0.7248363127484676,
+              "persistence_mae_kw": 8.67007419827305
+            }
+          }
+        },
+        "mpev:A9": {
+          "rows": 8820,
+          "mae_ratio_vs_persistence": 0.9558819286140507,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 126.08542929756301,
+              "rmse_kw": 157.7226890859585,
+              "wape_percent": 22.5620232838187,
+              "r2": 0.5874291049742981,
+              "persistence_mae_kw": 129.7292732485458
+            },
+            "30_min": {
+              "mae_kw": 157.87120418066365,
+              "rmse_kw": 197.850536540827,
+              "wape_percent": 28.251605400083402,
+              "r2": 0.3507116516688208,
+              "persistence_mae_kw": 166.48646339829594
+            },
+            "45_min": {
+              "mae_kw": 176.9335430980121,
+              "rmse_kw": 222.12418190011988,
+              "wape_percent": 31.66553698949817,
+              "r2": 0.18167920710771712,
+              "persistence_mae_kw": 186.12063836102567
+            },
+            "60_min": {
+              "mae_kw": 187.01860949085778,
+              "rmse_kw": 235.1945407515301,
+              "wape_percent": 33.47751397861539,
+              "r2": 0.0826593108792596,
+              "persistence_mae_kw": 196.29878102014476
+            }
+          }
+        }
+      }
+    },
+    "random_forest": {
+      "rows": 64425,
+      "mae_ratio_vs_persistence": 0.6878180626659633,
+      "macro_station_mae_kw": 77.70129569245836,
+      "pooled": {
+        "mae_kw": 81.72580010492824,
+        "rmse_kw": 161.28142495323002,
+        "wape_percent": 18.77613588639208,
+        "r2": 0.9759182362074174
+      },
+      "per_horizon": {
+        "15_min": {
+          "mae_kw": 66.43205429580524,
+          "rmse_kw": 129.07219393777768,
+          "wape_percent": 15.257632624435255,
+          "r2": 0.9845884699196508
+        },
+        "30_min": {
+          "mae_kw": 81.10343190378079,
+          "rmse_kw": 158.39225843561528,
+          "wape_percent": 18.629079781387794,
+          "r2": 0.9767859995654321
+        },
+        "45_min": {
+          "mae_kw": 88.61504865579454,
+          "rmse_kw": 174.72874230261468,
+          "wape_percent": 20.357768757933865,
+          "r2": 0.971737749878876
+        },
+        "60_min": {
+          "mae_kw": 90.75266556433236,
+          "rmse_kw": 178.23837962929838,
+          "wape_percent": 20.86235419292205,
+          "r2": 0.9705462233132155
+        }
+      },
+      "absolute_error_percentiles_kw": {
+        "p50": 31.310209151371282,
+        "p90": 217.16979375343723,
+        "p95": 311.584309259304,
+        "p99": 612.3968131613332
+      },
+      "stations": {
+        "mpev:A1": {
+          "rows": 8820,
+          "mae_ratio_vs_persistence": 0.7447059474665807,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 70.15404699841018,
+              "rmse_kw": 95.53039569414183,
+              "wape_percent": 30.813772172020343,
+              "r2": 0.742491207844154,
+              "persistence_mae_kw": 83.05379736571032
+            },
+            "30_min": {
+              "mae_kw": 83.93322988089764,
+              "rmse_kw": 113.56855701135537,
+              "wape_percent": 36.86774884496266,
+              "r2": 0.6358814526919896,
+              "persistence_mae_kw": 107.6131367402454
+            },
+            "45_min": {
+              "mae_kw": 89.05770056708529,
+              "rmse_kw": 120.59439745497309,
+              "wape_percent": 39.123106038993974,
+              "r2": 0.5894238778829589,
+              "persistence_mae_kw": 125.91543949388404
+            },
+            "60_min": {
+              "mae_kw": 90.08539163989575,
+              "rmse_kw": 120.32743018232571,
+              "wape_percent": 39.588519901149446,
+              "r2": 0.5910421233055045,
+              "persistence_mae_kw": 139.2556381553164
+            }
+          }
+        },
+        "mpev:A10": {
+          "rows": 2685,
+          "mae_ratio_vs_persistence": 0.8805519794737834,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 27.954780062316544,
+              "rmse_kw": 43.88653366062472,
+              "wape_percent": 49.19964477220641,
+              "r2": 0.69144009047597,
+              "persistence_mae_kw": 30.191408285095264
+            },
+            "30_min": {
+              "mae_kw": 35.1305052686342,
+              "rmse_kw": 54.043121848788395,
+              "wape_percent": 61.671835100248806,
+              "r2": 0.5350483838232951,
+              "persistence_mae_kw": 39.37925961848518
+            },
+            "45_min": {
+              "mae_kw": 38.89463617645858,
+              "rmse_kw": 59.30064430336838,
+              "wape_percent": 68.13723353500146,
+              "r2": 0.4423624398477043,
+              "persistence_mae_kw": 44.70192430424989
+            },
+            "60_min": {
+              "mae_kw": 39.77639621051027,
+              "rmse_kw": 60.75742588203065,
+              "wape_percent": 69.60273760341555,
+              "r2": 0.41499058126175414,
+              "persistence_mae_kw": 47.688140052896344
+            }
+          }
+        },
+        "mpev:A2": {
+          "rows": 8820,
+          "mae_ratio_vs_persistence": 0.5721228301742077,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 104.26639362517389,
+              "rmse_kw": 138.91915786455445,
+              "wape_percent": 15.96095391389939,
+              "r2": 0.9340424486864012,
+              "persistence_mae_kw": 152.49114295506143
+            },
+            "30_min": {
+              "mae_kw": 125.6448500309968,
+              "rmse_kw": 167.78336259088658,
+              "wape_percent": 19.237259577967635,
+              "r2": 0.9036974073615018,
+              "persistence_mae_kw": 207.73838420733543
+            },
+            "45_min": {
+              "mae_kw": 136.71613929746675,
+              "rmse_kw": 184.09020559008056,
+              "wape_percent": 20.936498043120746,
+              "r2": 0.8839502858631743,
+              "persistence_mae_kw": 257.33018173589096
+            },
+            "60_min": {
+              "mae_kw": 141.3460752762917,
+              "rmse_kw": 190.0865255603196,
+              "wape_percent": 21.65673025007577,
+              "r2": 0.8760361249761582,
+              "persistence_mae_kw": 301.6166620822164
+            }
+          }
+        },
+        "mpev:A3": {
+          "rows": 8820,
+          "mae_ratio_vs_persistence": 0.40390689966352167,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 81.4788020420514,
+              "rmse_kw": 131.5350044783548,
+              "wape_percent": 16.91961261471335,
+              "r2": 0.9772174450573288,
+              "persistence_mae_kw": 162.68661867788276
+            },
+            "30_min": {
+              "mae_kw": 94.44193491589807,
+              "rmse_kw": 150.53524803307917,
+              "wape_percent": 19.616609345431957,
+              "r2": 0.9701380991596522,
+              "persistence_mae_kw": 223.59129302951362
+            },
+            "45_min": {
+              "mae_kw": 104.32046413126211,
+              "rmse_kw": 171.90658499720539,
+              "wape_percent": 21.67425331564696,
+              "r2": 0.9610288876594011,
+              "persistence_mae_kw": 279.8933705680771
+            },
+            "60_min": {
+              "mae_kw": 105.97136375705259,
+              "rmse_kw": 176.02425075818977,
+              "wape_percent": 22.040753122893605,
+              "r2": 0.9590576748862331,
+              "persistence_mae_kw": 331.4782441793335
+            }
+          }
+        },
+        "mpev:A4": {
+          "rows": 8820,
+          "mae_ratio_vs_persistence": 0.2388480312022789,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 93.79569729049508,
+              "rmse_kw": 230.37052893783576,
+              "wape_percent": 7.774526491729196,
+              "r2": 0.9906077439270332,
+              "persistence_mae_kw": 295.5464481454085
+            },
+            "30_min": {
+              "mae_kw": 119.98665175955846,
+              "rmse_kw": 290.282467605881,
+              "wape_percent": 9.945940829065393,
+              "r2": 0.9850851240364191,
+              "persistence_mae_kw": 472.03178626301417
+            },
+            "45_min": {
+              "mae_kw": 133.60767506352116,
+              "rmse_kw": 321.65988437091556,
+              "wape_percent": 11.077051487634778,
+              "r2": 0.9816790737745644,
+              "persistence_mae_kw": 637.0956538419974
+            },
+            "60_min": {
+              "mae_kw": 136.75382854499568,
+              "rmse_kw": 327.2980416040812,
+              "wape_percent": 11.347446061092064,
+              "r2": 0.9810037181684228,
+              "persistence_mae_kw": 785.3867573883401
+            }
+          }
+        },
+        "mpev:A5": {
+          "rows": 8820,
+          "mae_ratio_vs_persistence": 0.9004595915801229,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 3.0244592580227154,
+              "rmse_kw": 4.713988420983431,
+              "wape_percent": 36.22869377339909,
+              "r2": 0.7966665823153285,
+              "persistence_mae_kw": 3.2013315635962507
+            },
+            "30_min": {
+              "mae_kw": 3.5695377688457173,
+              "rmse_kw": 5.298592270945595,
+              "wape_percent": 42.767189456065324,
+              "r2": 0.7430133382869276,
+              "persistence_mae_kw": 3.883227710160938
+            },
+            "45_min": {
+              "mae_kw": 3.997755487676002,
+              "rmse_kw": 5.753271713341966,
+              "wape_percent": 47.92142806839751,
+              "r2": 0.6967670074092274,
+              "persistence_mae_kw": 4.50983574116317
+            },
+            "60_min": {
+              "mae_kw": 4.3351875100888755,
+              "rmse_kw": 6.115981241703898,
+              "wape_percent": 52.00760308183122,
+              "r2": 0.6570201750694273,
+              "persistence_mae_kw": 5.09173762449553
+            }
+          }
+        },
+        "mpev:A6": {
+          "rows": 8820,
+          "mae_ratio_vs_persistence": 0.8825249361368749,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 4.86305605470789,
+              "rmse_kw": 6.3856882373588615,
+              "wape_percent": 18.056273641111,
+              "r2": 0.8998888082980351,
+              "persistence_mae_kw": 5.16701673669064
+            },
+            "30_min": {
+              "mae_kw": 5.778623229082062,
+              "rmse_kw": 7.59975657295156,
+              "wape_percent": 21.45290012918001,
+              "r2": 0.8582740703895556,
+              "persistence_mae_kw": 6.356769172764326
+            },
+            "45_min": {
+              "mae_kw": 6.5012785435478815,
+              "rmse_kw": 8.53502761679502,
+              "wape_percent": 24.133097235231986,
+              "r2": 0.8213056415276845,
+              "persistence_mae_kw": 7.514539362091869
+            },
+            "60_min": {
+              "mae_kw": 7.063652977226349,
+              "rmse_kw": 9.26988460845602,
+              "wape_percent": 26.22683177791827,
+              "r2": 0.7891613104971987,
+              "persistence_mae_kw": 8.67007419827305
+            }
+          }
+        },
+        "mpev:A9": {
+          "rows": 8820,
+          "mae_ratio_vs_persistence": 0.8794242856303373,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 119.15524467897703,
+              "rmse_kw": 149.14094915430698,
+              "wape_percent": 21.321919747694075,
+              "r2": 0.6311039145723516,
+              "persistence_mae_kw": 129.7292732485458
+            },
+            "30_min": {
+              "mae_kw": 148.36435538011747,
+              "rmse_kw": 185.21697931546865,
+              "wape_percent": 26.550321481301566,
+              "r2": 0.430983658741928,
+              "persistence_mae_kw": 166.48646339829594
+            },
+            "45_min": {
+              "mae_kw": 161.24030340782778,
+              "rmse_kw": 200.94610481614396,
+              "wape_percent": 28.85694087372765,
+              "r2": 0.33028336239110034,
+              "persistence_mae_kw": 186.12063836102567
+            },
+            "60_min": {
+              "mae_kw": 165.2314453235752,
+              "rmse_kw": 205.14962793241185,
+              "wape_percent": 29.577473790367463,
+              "r2": 0.30206070421792897,
+              "persistence_mae_kw": 196.29878102014476
+            }
+          }
+        }
+      }
+    }
+  },
+  "rf_search": [
+    {
+      "config": {
+        "min_samples_leaf": 10,
+        "max_features": 0.5
+      },
+      "mae_ratio_vs_persistence": 0.6878180626659633
+    },
+    {
+      "config": {
+        "min_samples_leaf": 10,
+        "max_features": 1.0
+      },
+      "mae_ratio_vs_persistence": 0.6902796633760173
+    },
+    {
+      "config": {
+        "min_samples_leaf": 50,
+        "max_features": 0.5
+      },
+      "mae_ratio_vs_persistence": 0.7107677412585489
+    },
+    {
+      "config": {
+        "min_samples_leaf": 50,
+        "max_features": 1.0
+      },
+      "mae_ratio_vs_persistence": 0.7137028442384254
+    }
+  ],
+  "rf_level_target_ablation": 0.6930904667363073,
+  "test": {
+    "persistence": {
+      "rows": 46816,
+      "mae_ratio_vs_persistence": 1.0,
+      "macro_station_mae_kw": 173.28424713966027,
+      "pooled": {
+        "mae_kw": 173.28424713966027,
+        "rmse_kw": 544.3932101550274,
+        "wape_percent": 41.30064311897671,
+        "r2": 0.6790423163446377
+      },
+      "per_horizon": {
+        "15_min": {
+          "mae_kw": 110.37314459618115,
+          "rmse_kw": 334.03853808526117,
+          "wape_percent": 26.304761997003062,
+          "r2": 0.8791360294150644
+        },
+        "30_min": {
+          "mae_kw": 156.40512478691335,
+          "rmse_kw": 478.48420106714735,
+          "wape_percent": 37.2748482663308,
+          "r2": 0.7520768069699133
+        },
+        "45_min": {
+          "mae_kw": 196.13458042604583,
+          "rmse_kw": 597.600840182296,
+          "wape_percent": 46.74423116224832,
+          "r2": 0.6133520664221449
+        },
+        "60_min": {
+          "mae_kw": 230.22413874950078,
+          "rmse_kw": 698.426967741075,
+          "wape_percent": 54.88227099255827,
+          "r2": 0.4716124260657941
+        }
+      },
+      "absolute_error_percentiles_kw": {
+        "p50": 46.760595720924954,
+        "p90": 345.960745564506,
+        "p95": 620.7718166247874,
+        "p99": 2223.6038172596786
+      },
+      "stations": {
+        "mpev:A1": {
+          "rows": 5852,
+          "mae_ratio_vs_persistence": 1.0,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 88.24380974448793,
+              "rmse_kw": 133.18292189568487,
+              "wape_percent": 32.711725704959136,
+              "r2": 0.675767586402342,
+              "persistence_mae_kw": 88.24380974448793
+            },
+            "30_min": {
+              "mae_kw": 115.65987221027667,
+              "rmse_kw": 174.60550260148582,
+              "wape_percent": 42.87271697165293,
+              "r2": 0.44279906315307294,
+              "persistence_mae_kw": 115.65987221027667
+            },
+            "45_min": {
+              "mae_kw": 137.96649660557352,
+              "rmse_kw": 206.53460556173715,
+              "wape_percent": 51.14249938577537,
+              "r2": 0.2203219453265014,
+              "persistence_mae_kw": 137.96649660557352
+            },
+            "60_min": {
+              "mae_kw": 153.95554497329522,
+              "rmse_kw": 228.80895659511057,
+              "wape_percent": 57.077731584680635,
+              "r2": 0.04288328621929505,
+              "persistence_mae_kw": 153.95554497329522
+            }
+          }
+        },
+        "mpev:A10": {
+          "rows": 5852,
+          "mae_ratio_vs_persistence": 1.0,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 70.62748948186668,
+              "rmse_kw": 106.9660851908265,
+              "wape_percent": 29.652773396641706,
+              "r2": 0.8364299686263552,
+              "persistence_mae_kw": 70.62748948186668
+            },
+            "30_min": {
+              "mae_kw": 94.62166398185185,
+              "rmse_kw": 141.15453714131934,
+              "wape_percent": 39.717733822743774,
+              "r2": 0.7152902945712983,
+              "persistence_mae_kw": 94.62166398185185
+            },
+            "45_min": {
+              "mae_kw": 114.08198982059497,
+              "rmse_kw": 169.42416206917918,
+              "wape_percent": 47.87619661698829,
+              "r2": 0.5900143465750304,
+              "persistence_mae_kw": 114.08198982059497
+            },
+            "60_min": {
+              "mae_kw": 130.0366749040237,
+              "rmse_kw": 192.23111181132754,
+              "wape_percent": 54.57217263785845,
+              "r2": 0.47219904483807795,
+              "persistence_mae_kw": 130.0366749040237
+            }
+          }
+        },
+        "mpev:A2": {
+          "rows": 5852,
+          "mae_ratio_vs_persistence": 1.0,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 140.61701324989588,
+              "rmse_kw": 199.15388029968744,
+              "wape_percent": 24.170578038370074,
+              "r2": 0.8045346000050372,
+              "persistence_mae_kw": 140.61701324989588
+            },
+            "30_min": {
+              "mae_kw": 191.90129832179863,
+              "rmse_kw": 267.1069136993345,
+              "wape_percent": 32.992677247350116,
+              "r2": 0.6481642887010173,
+              "persistence_mae_kw": 191.90129832179863
+            },
+            "45_min": {
+              "mae_kw": 233.99835861869363,
+              "rmse_kw": 325.0075754300207,
+              "wape_percent": 40.24234050252776,
+              "r2": 0.47858319424437934,
+              "persistence_mae_kw": 233.99835861869363
+            },
+            "60_min": {
+              "mae_kw": 268.0150998349402,
+              "rmse_kw": 373.4660858701651,
+              "wape_percent": 46.10706804535173,
+              "r2": 0.3109451317889119,
+              "persistence_mae_kw": 268.0150998349402
+            }
+          }
+        },
+        "mpev:A3": {
+          "rows": 5852,
+          "mae_ratio_vs_persistence": 1.0,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 170.41486277991314,
+              "rmse_kw": 321.27550557525586,
+              "wape_percent": 34.01305167224764,
+              "r2": 0.8675033433749151,
+              "persistence_mae_kw": 170.41486277991314
+            },
+            "30_min": {
+              "mae_kw": 227.68907933009032,
+              "rmse_kw": 425.70342188997824,
+              "wape_percent": 45.45029221034874,
+              "r2": 0.7672821870431059,
+              "persistence_mae_kw": 227.68907933009032
+            },
+            "45_min": {
+              "mae_kw": 281.7407367546016,
+              "rmse_kw": 525.2041896490296,
+              "wape_percent": 56.24995791652031,
+              "r2": 0.6456006829629315,
+              "persistence_mae_kw": 281.7407367546016
+            },
+            "60_min": {
+              "mae_kw": 334.22743642656945,
+              "rmse_kw": 623.4401731895276,
+              "wape_percent": 66.76375074808566,
+              "r2": 0.5001350732412113,
+              "persistence_mae_kw": 334.22743642656945
+            }
+          }
+        },
+        "mpev:A4": {
+          "rows": 5852,
+          "mae_ratio_vs_persistence": 1.0,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 276.9429716955029,
+              "rmse_kw": 832.9250215566447,
+              "wape_percent": 24.347377367566857,
+              "r2": 0.8683543713894362,
+              "persistence_mae_kw": 276.9429716955029
+            },
+            "30_min": {
+              "mae_kw": 450.668419198952,
+              "rmse_kw": 1218.5769486376676,
+              "wape_percent": 39.6131085536086,
+              "r2": 0.7183488208913378,
+              "persistence_mae_kw": 450.668419198952
+            },
+            "45_min": {
+              "mae_kw": 612.0735860244797,
+              "rmse_kw": 1533.0324566258853,
+              "wape_percent": 53.7921873816106,
+              "r2": 0.5543978739165063,
+              "persistence_mae_kw": 612.0735860244797
+            },
+            "60_min": {
+              "mae_kw": 757.4307342913448,
+              "rmse_kw": 1796.0550742875228,
+              "wape_percent": 66.58253114797094,
+              "r2": 0.38811635652216836,
+              "persistence_mae_kw": 757.4307342913448
+            }
+          }
+        },
+        "mpev:A5": {
+          "rows": 5852,
+          "mae_ratio_vs_persistence": 1.0,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 3.5500772174329667,
+              "rmse_kw": 5.8253614268395,
+              "wape_percent": 39.02070369774051,
+              "r2": 0.7349744965768954,
+              "persistence_mae_kw": 3.5500772174329667
+            },
+            "30_min": {
+              "mae_kw": 4.26007040486037,
+              "rmse_kw": 6.90334685209485,
+              "wape_percent": 46.79708819058815,
+              "r2": 0.6282058109877895,
+              "persistence_mae_kw": 4.26007040486037
+            },
+            "45_min": {
+              "mae_kw": 4.950468823183708,
+              "rmse_kw": 7.870629470154861,
+              "wape_percent": 54.35400955603493,
+              "r2": 0.51706890218101,
+              "persistence_mae_kw": 4.950468823183708
+            },
+            "60_min": {
+              "mae_kw": 5.613661278897764,
+              "rmse_kw": 8.746061879660497,
+              "wape_percent": 61.62378314457864,
+              "r2": 0.403697476979164,
+              "persistence_mae_kw": 5.613661278897764
+            }
+          }
+        },
+        "mpev:A6": {
+          "rows": 5852,
+          "mae_ratio_vs_persistence": 1.0,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 5.309759840297214,
+              "rmse_kw": 7.368694901544461,
+              "wape_percent": 20.55836496571764,
+              "r2": 0.8478749256588962,
+              "persistence_mae_kw": 5.309759840297214
+            },
+            "30_min": {
+              "mae_kw": 6.346124053215108,
+              "rmse_kw": 8.766678898440231,
+              "wape_percent": 24.56542483656009,
+              "r2": 0.7848074048590709,
+              "persistence_mae_kw": 6.346124053215108
+            },
+            "45_min": {
+              "mae_kw": 7.412217083046973,
+              "rmse_kw": 10.12082978278805,
+              "wape_percent": 28.685464174819636,
+              "r2": 0.7133676794216159,
+              "persistence_mae_kw": 7.412217083046973
+            },
+            "60_min": {
+              "mae_kw": 8.480325184551676,
+              "rmse_kw": 11.414881557819353,
+              "wape_percent": 32.81585720397334,
+              "r2": 0.6354142224867929,
+              "persistence_mae_kw": 8.480325184551676
+            }
+          }
+        },
+        "mpev:A9": {
+          "rows": 5852,
+          "mae_ratio_vs_persistence": 1.0,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 127.2791727600525,
+              "rmse_kw": 163.52976116561655,
+              "wape_percent": 21.4412480970151,
+              "r2": 0.4768809897208701,
+              "persistence_mae_kw": 127.2791727600525
+            },
+            "30_min": {
+              "mae_kw": 160.09447079426184,
+              "rmse_kw": 208.6661522865051,
+              "wape_percent": 26.971732640399303,
+              "r2": 0.14764631271149042,
+              "persistence_mae_kw": 160.09447079426184
+            },
+            "45_min": {
+              "mae_kw": 176.85278967819238,
+              "rmse_kw": 232.0145847169159,
+              "wape_percent": 29.796676204823015,
+              "r2": -0.05419998809474591,
+              "persistence_mae_kw": 176.85278967819238
+            },
+            "60_min": {
+              "mae_kw": 184.03363310238356,
+              "rmse_kw": 242.73505173844902,
+              "wape_percent": 31.010780036581494,
+              "r2": -0.15397764692588356,
+              "persistence_mae_kw": 184.03363310238356
+            }
+          }
+        }
+      }
+    },
+    "previous_day": {
+      "rows": 46816,
+      "mae_ratio_vs_persistence": 1.0319895414757199,
+      "macro_station_mae_kw": 103.11550670814779,
+      "pooled": {
+        "mae_kw": 103.1155067081478,
+        "rmse_kw": 199.56148332076833,
+        "wape_percent": 24.576594888935794,
+        "r2": 0.956870360913369
+      },
+      "per_horizon": {
+        "15_min": {
+          "mae_kw": 103.13482210490547,
+          "rmse_kw": 199.62109901274718,
+          "wape_percent": 24.579683391268123,
+          "r2": 0.9568365059407691
+        },
+        "30_min": {
+          "mae_kw": 103.11180033316522,
+          "rmse_kw": 199.5480537598688,
+          "wape_percent": 24.573854067271082,
+          "r2": 0.9568801794984053
+        },
+        "45_min": {
+          "mae_kw": 103.10663024165257,
+          "rmse_kw": 199.5373190769996,
+          "wape_percent": 24.573128042525656,
+          "r2": 0.9568936192721564
+        },
+        "60_min": {
+          "mae_kw": 103.1087741528679,
+          "rmse_kw": 199.53944939759745,
+          "wape_percent": 24.579714861808576,
+          "r2": 0.9568711245228898
+        }
+      },
+      "absolute_error_percentiles_kw": {
+        "p50": 40.873920768714186,
+        "p90": 276.8719962002806,
+        "p95": 394.9665423200331,
+        "p99": 743.9296048574361
+      },
+      "stations": {
+        "mpev:A1": {
+          "rows": 5852,
+          "mae_ratio_vs_persistence": 0.9365703602458733,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 111.08618952761951,
+              "rmse_kw": 150.60517221363514,
+              "wape_percent": 41.17932999445977,
+              "r2": 0.5853906173206069,
+              "persistence_mae_kw": 88.24380974448793
+            },
+            "30_min": {
+              "mae_kw": 111.08952684952628,
+              "rmse_kw": 150.6075162843224,
+              "wape_percent": 41.17858469077056,
+              "r2": 0.5854382025596578,
+              "persistence_mae_kw": 115.65987221027667
+            },
+            "45_min": {
+              "mae_kw": 111.09488720712162,
+              "rmse_kw": 150.60859392424976,
+              "wape_percent": 41.18152117028878,
+              "r2": 0.5854001322048943,
+              "persistence_mae_kw": 137.96649660557352
+            },
+            "60_min": {
+              "mae_kw": 111.11134957174305,
+              "rmse_kw": 150.61454441412113,
+              "wape_percent": 41.193604218462134,
+              "r2": 0.585282192541156,
+              "persistence_mae_kw": 153.95554497329522
+            }
+          }
+        },
+        "mpev:A10": {
+          "rows": 5852,
+          "mae_ratio_vs_persistence": 0.9368761440271436,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 90.97519614373235,
+              "rmse_kw": 130.83565734055952,
+              "wape_percent": 38.1957067390558,
+              "r2": 0.7552832054488047,
+              "persistence_mae_kw": 70.62748948186668
+            },
+            "30_min": {
+              "mae_kw": 91.00728885991569,
+              "rmse_kw": 130.86594689312759,
+              "wape_percent": 38.20058877384524,
+              "r2": 0.7552820131795673,
+              "persistence_mae_kw": 94.62166398185185
+            },
+            "45_min": {
+              "mae_kw": 91.00884311409507,
+              "rmse_kw": 130.86733151176614,
+              "wape_percent": 38.19320888132395,
+              "r2": 0.755386477990508,
+              "persistence_mae_kw": 114.08198982059497
+            },
+            "60_min": {
+              "mae_kw": 91.00673277401734,
+              "rmse_kw": 130.8649985146614,
+              "wape_percent": 38.19257248631362,
+              "r2": 0.7553924682146309,
+              "persistence_mae_kw": 130.0366749040237
+            }
+          }
+        },
+        "mpev:A2": {
+          "rows": 5852,
+          "mae_ratio_vs_persistence": 0.7847856796961458,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 154.39293880157686,
+              "rmse_kw": 205.14653252117904,
+              "wape_percent": 26.538514007867192,
+              "r2": 0.7925942898844363,
+              "persistence_mae_kw": 140.61701324989588
+            },
+            "30_min": {
+              "mae_kw": 154.39839379765846,
+              "rmse_kw": 205.16013390740846,
+              "wape_percent": 26.54498129310866,
+              "r2": 0.7924342909554455,
+              "persistence_mae_kw": 191.90129832179863
+            },
+            "45_min": {
+              "mae_kw": 154.47291914681475,
+              "rmse_kw": 205.33292514058624,
+              "wape_percent": 26.565792373164744,
+              "r2": 0.7918793156552212,
+              "persistence_mae_kw": 233.99835861869363
+            },
+            "60_min": {
+              "mae_kw": 154.49939441714423,
+              "rmse_kw": 205.36004364322162,
+              "wape_percent": 26.578778940977553,
+              "r2": 0.7916548662561902,
+              "persistence_mae_kw": 268.0150998349402
+            }
+          }
+        },
+        "mpev:A3": {
+          "rows": 5852,
+          "mae_ratio_vs_persistence": 0.4201924901768929,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 100.02897253000036,
+              "rmse_kw": 176.18151315462111,
+              "wape_percent": 19.96475281489222,
+              "r2": 0.9601553185112343,
+              "persistence_mae_kw": 170.41486277991314
+            },
+            "30_min": {
+              "mae_kw": 100.04146410271979,
+              "rmse_kw": 176.18912284135027,
+              "wape_percent": 19.96983689335349,
+              "r2": 0.9601366739868997,
+              "persistence_mae_kw": 227.68907933009032
+            },
+            "45_min": {
+              "mae_kw": 100.04112263698198,
+              "rmse_kw": 176.18894158585795,
+              "wape_percent": 19.97335920631568,
+              "r2": 0.9601164501566629,
+              "persistence_mae_kw": 281.7407367546016
+            },
+            "60_min": {
+              "mae_kw": 100.0466179574872,
+              "rmse_kw": 176.19027677036573,
+              "wape_percent": 19.984856826588278,
+              "r2": 0.9600766502734516,
+              "persistence_mae_kw": 334.22743642656945
+            }
+          }
+        },
+        "mpev:A4": {
+          "rows": 5852,
+          "mae_ratio_vs_persistence": 0.3034798369086361,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 138.3001887853123,
+              "rmse_kw": 364.23230369306845,
+              "wape_percent": 12.158629142118121,
+              "r2": 0.97482603949791,
+              "persistence_mae_kw": 276.9429716955029
+            },
+            "30_min": {
+              "mae_kw": 138.16310465940055,
+              "rmse_kw": 363.9584241270953,
+              "wape_percent": 12.14433900805523,
+              "r2": 0.9748748184458093,
+              "persistence_mae_kw": 450.668419198952
+            },
+            "45_min": {
+              "mae_kw": 138.1007438497088,
+              "rmse_kw": 363.85728950641516,
+              "wape_percent": 12.137006497787723,
+              "r2": 0.9748980930693663,
+              "persistence_mae_kw": 612.0735860244797
+            },
+            "60_min": {
+              "mae_kw": 138.10723172994656,
+              "rmse_kw": 363.8598224774483,
+              "wape_percent": 12.14042240710311,
+              "r2": 0.9748870488926623,
+              "persistence_mae_kw": 757.4307342913448
+            }
+          }
+        },
+        "mpev:A5": {
+          "rows": 5852,
+          "mae_ratio_vs_persistence": 1.7912374714604393,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 7.993835634681457,
+              "rmse_kw": 11.397195281528248,
+              "wape_percent": 87.86431184584069,
+              "r2": -0.01446693362673579,
+              "persistence_mae_kw": 3.5500772174329667
+            },
+            "30_min": {
+              "mae_kw": 7.991714080669358,
+              "rmse_kw": 11.394331793004989,
+              "wape_percent": 87.78938211921573,
+              "r2": -0.012886846860132417,
+              "persistence_mae_kw": 4.26007040486037
+            },
+            "45_min": {
+              "mae_kw": 7.990395670881456,
+              "rmse_kw": 11.392279997502488,
+              "wape_percent": 87.73109339011667,
+              "r2": -0.011783373364284477,
+              "persistence_mae_kw": 4.950468823183708
+            },
+            "60_min": {
+              "mae_kw": 7.989292477591109,
+              "rmse_kw": 11.390501862127893,
+              "wape_percent": 87.70219695449035,
+              "r2": -0.011410072121191162,
+              "persistence_mae_kw": 5.613661278897764
+            }
+          }
+        },
+        "mpev:A6": {
+          "rows": 5852,
+          "mae_ratio_vs_persistence": 1.757334475194534,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 11.746658802626474,
+              "rmse_kw": 15.241892467531345,
+              "wape_percent": 45.480794999315314,
+              "r2": 0.3491252258520371,
+              "persistence_mae_kw": 5.309759840297214
+            },
+            "30_min": {
+              "mae_kw": 11.740833041396723,
+              "rmse_kw": 15.234193338157647,
+              "wape_percent": 45.44798512895634,
+              "r2": 0.35017554762370573,
+              "persistence_mae_kw": 6.346124053215108
+            },
+            "45_min": {
+              "mae_kw": 11.736539150169133,
+              "rmse_kw": 15.227141092567125,
+              "wape_percent": 45.42069795804592,
+              "r2": 0.35117188266992283,
+              "persistence_mae_kw": 7.412217083046973
+            },
+            "60_min": {
+              "mae_kw": 11.733183115489057,
+              "rmse_kw": 15.221221970382263,
+              "wape_percent": 45.40326618221719,
+              "r2": 0.35172997298995345,
+              "persistence_mae_kw": 8.480325184551676
+            }
+          }
+        },
+        "mpev:A9": {
+          "rows": 5852,
+          "mae_ratio_vs_persistence": 1.325439874096094,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 210.55459661369457,
+              "rmse_kw": 269.8821417887246,
+              "wape_percent": 35.46969426389992,
+              "r2": -0.4248042237242251,
+              "persistence_mae_kw": 127.2791727600525
+            },
+            "30_min": {
+              "mae_kw": 210.462077274035,
+              "rmse_kw": 269.7887183852992,
+              "wape_percent": 35.45735746535095,
+              "r2": -0.4248311411631358,
+              "persistence_mae_kw": 160.09447079426184
+            },
+            "45_min": {
+              "mae_kw": 210.4075911574476,
+              "rmse_kw": 269.7294873282427,
+              "wape_percent": 35.45008747763242,
+              "r2": -0.4247848507656218,
+              "persistence_mae_kw": 176.85278967819238
+            },
+            "60_min": {
+              "mae_kw": 210.37639117952463,
+              "rmse_kw": 269.71537850858317,
+              "wape_percent": 35.449694068304325,
+              "r2": -0.4247669315861078,
+              "persistence_mae_kw": 184.03363310238356
+            }
+          }
+        }
+      }
+    },
+    "previous_week": {
+      "rows": 46816,
+      "mae_ratio_vs_persistence": 1.0281622789279026,
+      "macro_station_mae_kw": 105.79032783040157,
+      "pooled": {
+        "mae_kw": 105.79032783040157,
+        "rmse_kw": 210.851880666514,
+        "wape_percent": 25.21411292303769,
+        "r2": 0.9518521016191918
+      },
+      "per_horizon": {
+        "15_min": {
+          "mae_kw": 105.80426118265964,
+          "rmse_kw": 210.87683280377576,
+          "wape_percent": 25.215879450216438,
+          "r2": 0.951831685564137
+        },
+        "30_min": {
+          "mae_kw": 105.78445447970257,
+          "rmse_kw": 210.8365780317139,
+          "wape_percent": 25.210807478588553,
+          "r2": 0.95186357097716
+        },
+        "45_min": {
+          "mae_kw": 105.78382158091277,
+          "rmse_kw": 210.84484548566743,
+          "wape_percent": 25.211175910250518,
+          "r2": 0.9518696221354814
+        },
+        "60_min": {
+          "mae_kw": 105.78877407833131,
+          "rmse_kw": 210.84926417958852,
+          "wape_percent": 25.218590016117904,
+          "r2": 0.9518435155028876
+        }
+      },
+      "absolute_error_percentiles_kw": {
+        "p50": 41.194032084046164,
+        "p90": 283.01608405549075,
+        "p95": 406.2992719656926,
+        "p99": 751.0720705759785
+      },
+      "stations": {
+        "mpev:A1": {
+          "rows": 5852,
+          "mae_ratio_vs_persistence": 0.9678990894510758,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 114.78687598747561,
+              "rmse_kw": 158.47386573951897,
+              "wape_percent": 42.55116378932187,
+              "r2": 0.5409344995557479,
+              "persistence_mae_kw": 88.24380974448793
+            },
+            "30_min": {
+              "mae_kw": 114.81037940524938,
+              "rmse_kw": 158.50261290162413,
+              "wape_percent": 42.55782759901747,
+              "r2": 0.5408349354269948,
+              "persistence_mae_kw": 115.65987221027667
+            },
+            "45_min": {
+              "mae_kw": 114.82434845333565,
+              "rmse_kw": 158.51600968351465,
+              "wape_percent": 42.56398701660983,
+              "r2": 0.5407217131019144,
+              "persistence_mae_kw": 137.96649660557352
+            },
+            "60_min": {
+              "mae_kw": 114.83331153960735,
+              "rmse_kw": 158.51776331105964,
+              "wape_percent": 42.57349051100845,
+              "r2": 0.5406172000077321,
+              "persistence_mae_kw": 153.95554497329522
+            }
+          }
+        },
+        "mpev:A10": {
+          "rows": 5852,
+          "mae_ratio_vs_persistence": 0.9926415417475148,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 96.42691382411061,
+              "rmse_kw": 141.34605452908858,
+              "wape_percent": 40.484596662578106,
+              "r2": 0.7143863794721372,
+              "persistence_mae_kw": 70.62748948186668
+            },
+            "30_min": {
+              "mae_kw": 96.40567396028428,
+              "rmse_kw": 141.33599783985963,
+              "wape_percent": 40.466577485798446,
+              "r2": 0.7145578090123449,
+              "persistence_mae_kw": 94.62166398185185
+            },
+            "45_min": {
+              "mae_kw": 96.40784033140831,
+              "rmse_kw": 141.33799251292334,
+              "wape_percent": 40.458978024351275,
+              "r2": 0.7146776423044492,
+              "persistence_mae_kw": 114.08198982059497
+            },
+            "60_min": {
+              "mae_kw": 96.40246741419632,
+              "rmse_kw": 141.32943311652187,
+              "wape_percent": 40.45698721784417,
+              "r2": 0.7147090138642946,
+              "persistence_mae_kw": 130.0366749040237
+            }
+          }
+        },
+        "mpev:A2": {
+          "rows": 5852,
+          "mae_ratio_vs_persistence": 0.7408995300074479,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 145.81021293950928,
+              "rmse_kw": 195.40525011070147,
+              "wape_percent": 25.063234164862884,
+              "r2": 0.8118237526243662,
+              "persistence_mae_kw": 140.61701324989588
+            },
+            "30_min": {
+              "mae_kw": 145.75263992358774,
+              "rmse_kw": 195.15368246098058,
+              "wape_percent": 25.058557961834932,
+              "r2": 0.8121880763643883,
+              "persistence_mae_kw": 191.90129832179863
+            },
+            "45_min": {
+              "mae_kw": 145.79335389423423,
+              "rmse_kw": 195.29141775486508,
+              "wape_percent": 25.073106602332373,
+              "r2": 0.8117372606623978,
+              "persistence_mae_kw": 233.99835861869363
+            },
+            "60_min": {
+              "mae_kw": 145.82565738991664,
+              "rmse_kw": 195.3263313402861,
+              "wape_percent": 25.086622030534205,
+              "r2": 0.8115166241844687,
+              "persistence_mae_kw": 268.0150998349402
+            }
+          }
+        },
+        "mpev:A3": {
+          "rows": 5852,
+          "mae_ratio_vs_persistence": 0.3846579363570565,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 91.58120597015989,
+              "rmse_kw": 151.9945412701628,
+              "wape_percent": 18.278665604963674,
+              "r2": 0.9703444713617005,
+              "persistence_mae_kw": 170.41486277991314
+            },
+            "30_min": {
+              "mae_kw": 91.56231900947623,
+              "rmse_kw": 151.9870769102456,
+              "wape_percent": 18.277267257094554,
+              "r2": 0.9703360712324463,
+              "persistence_mae_kw": 227.68907933009032
+            },
+            "45_min": {
+              "mae_kw": 91.58137923661594,
+              "rmse_kw": 151.99512782269494,
+              "wape_percent": 18.28435883052115,
+              "r2": 0.9703178164475882,
+              "persistence_mae_kw": 281.7407367546016
+            },
+            "60_min": {
+              "mae_kw": 91.59075344617884,
+              "rmse_kw": 152.00364729670738,
+              "wape_percent": 18.295751836799067,
+              "r2": 0.9702853160522842,
+              "persistence_mae_kw": 334.22743642656945
+            }
+          }
+        },
+        "mpev:A4": {
+          "rows": 5852,
+          "mae_ratio_vs_persistence": 0.34351725766081653,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 156.43965193711406,
+              "rmse_kw": 411.54199722713327,
+              "wape_percent": 13.753355853896101,
+              "r2": 0.9678616965595311,
+              "persistence_mae_kw": 276.9429716955029
+            },
+            "30_min": {
+              "mae_kw": 156.43201647717063,
+              "rmse_kw": 411.5377455049105,
+              "wape_percent": 13.750150190209865,
+              "r2": 0.9678763411626224,
+              "persistence_mae_kw": 450.668419198952
+            },
+            "45_min": {
+              "mae_kw": 156.41744301417228,
+              "rmse_kw": 411.5315441769652,
+              "wape_percent": 13.74677260461659,
+              "r2": 0.9678892229914258,
+              "persistence_mae_kw": 612.0735860244797
+            },
+            "60_min": {
+              "mae_kw": 156.42778022587171,
+              "rmse_kw": 411.5387516814911,
+              "wape_percent": 13.750904310797086,
+              "r2": 0.9678744171072575,
+              "persistence_mae_kw": 757.4307342913448
+            }
+          }
+        },
+        "mpev:A5": {
+          "rows": 5852,
+          "mae_ratio_vs_persistence": 1.6911043464606899,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 7.548138265163692,
+              "rmse_kw": 10.831689203257518,
+              "wape_percent": 82.96542544714126,
+              "r2": 0.08370715150621688,
+              "persistence_mae_kw": 3.5500772174329667
+            },
+            "30_min": {
+              "mae_kw": 7.545336877843436,
+              "rmse_kw": 10.826926423775294,
+              "wape_percent": 82.88590603978756,
+              "r2": 0.08547921748184983,
+              "persistence_mae_kw": 4.26007040486037
+            },
+            "45_min": {
+              "mae_kw": 7.543437298091879,
+              "rmse_kw": 10.823232555343955,
+              "wape_percent": 82.82368349956599,
+              "r2": 0.08676989934789492,
+              "persistence_mae_kw": 4.950468823183708
+            },
+            "60_min": {
+              "mae_kw": 7.540654522302962,
+              "rmse_kw": 10.81848371919038,
+              "wape_percent": 82.77728846900148,
+              "r2": 0.08762296117551993,
+              "persistence_mae_kw": 5.613661278897764
+            }
+          }
+        },
+        "mpev:A6": {
+          "rows": 5852,
+          "mae_ratio_vs_persistence": 1.7041051613247546,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 11.382988151062312,
+              "rmse_kw": 14.656190804321993,
+              "wape_percent": 44.07273244902154,
+              "r2": 0.3981865717218973,
+              "persistence_mae_kw": 5.309759840297214
+            },
+            "30_min": {
+              "mae_kw": 11.384257899790157,
+              "rmse_kw": 14.656731459089182,
+              "wape_percent": 44.067706431869716,
+              "r2": 0.39850588148352484,
+              "persistence_mae_kw": 6.346124053215108
+            },
+            "45_min": {
+              "mae_kw": 11.385499323358141,
+              "rmse_kw": 14.65767482890581,
+              "wape_percent": 44.062165111112336,
+              "r2": 0.3987943074010978,
+              "persistence_mae_kw": 7.412217083046973
+            },
+            "60_min": {
+              "mae_kw": 11.38651769537116,
+              "rmse_kw": 14.658521417198338,
+              "wape_percent": 44.061793694243754,
+              "r2": 0.3987747169435666,
+              "persistence_mae_kw": 8.480325184551676
+            }
+          }
+        },
+        "mpev:A9": {
+          "rows": 5852,
+          "mae_ratio_vs_persistence": 1.4004733684138644,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 222.45810238668184,
+              "rmse_kw": 282.2678486918163,
+              "wape_percent": 37.474940015960435,
+              "r2": -0.5585822441997388,
+              "persistence_mae_kw": 127.2791727600525
+            },
+            "30_min": {
+              "mae_kw": 222.38301228421855,
+              "rmse_kw": 282.2005830841544,
+              "wape_percent": 37.46572334034387,
+              "r2": -0.5589480458039242,
+              "persistence_mae_kw": 160.09447079426184
+            },
+            "45_min": {
+              "mae_kw": 222.3172710960857,
+              "rmse_kw": 282.15098637409625,
+              "wape_percent": 37.45666525048185,
+              "r2": -0.5590339788238399,
+              "persistence_mae_kw": 176.85278967819238
+            },
+            "60_min": {
+              "mae_kw": 222.3030503932055,
+              "rmse_kw": 282.1415729884109,
+              "wape_percent": 37.45940826680066,
+              "r2": -0.5590734439237695,
+              "persistence_mae_kw": 184.03363310238356
+            }
+          }
+        }
+      }
+    },
+    "linear_regression": {
+      "rows": 46816,
+      "mae_ratio_vs_persistence": 0.7801344741581631,
+      "macro_station_mae_kw": 103.5958278954296,
+      "pooled": {
+        "mae_kw": 103.59582789542958,
+        "rmse_kw": 261.2757792526622,
+        "wape_percent": 24.69107485042023,
+        "r2": 0.9260700043523173
+      },
+      "per_horizon": {
+        "15_min": {
+          "mae_kw": 80.63375484748717,
+          "rmse_kw": 207.74754155380924,
+          "wape_percent": 19.21709975690254,
+          "r2": 0.9532506588065286
+        },
+        "30_min": {
+          "mae_kw": 111.15481591605403,
+          "rmse_kw": 302.3415811226489,
+          "wape_percent": 26.490685027026178,
+          "r2": 0.901013102759131
+        },
+        "45_min": {
+          "mae_kw": 118.56708131926923,
+          "rmse_kw": 304.0892071608,
+          "wape_percent": 28.2577760912018,
+          "r2": 0.8998858862325178
+        },
+        "60_min": {
+          "mae_kw": 104.02765949890788,
+          "rmse_kw": 214.5236879397344,
+          "wape_percent": 24.798764501200772,
+          "r2": 0.9501504658007953
+        }
+      },
+      "absolute_error_percentiles_kw": {
+        "p50": 40.60702868055959,
+        "p90": 236.11473143022448,
+        "p95": 355.36564495783983,
+        "p99": 1008.2054968548684
+      },
+      "stations": {
+        "mpev:A1": {
+          "rows": 5852,
+          "mae_ratio_vs_persistence": 0.7479630658773812,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 74.13437305264152,
+              "rmse_kw": 103.95221231700563,
+              "wape_percent": 27.4813982264473,
+              "r2": 0.8024728376140015,
+              "persistence_mae_kw": 88.24380974448793
+            },
+            "30_min": {
+              "mae_kw": 92.65605380862124,
+              "rmse_kw": 131.52964996982035,
+              "wape_percent": 34.34567836479335,
+              "r2": 0.6838135064381593,
+              "persistence_mae_kw": 115.65987221027667
+            },
+            "45_min": {
+              "mae_kw": 98.953472960944,
+              "rmse_kw": 139.2720324700802,
+              "wape_percent": 36.68084683336792,
+              "r2": 0.6454663365223055,
+              "persistence_mae_kw": 137.96649660557352
+            },
+            "60_min": {
+              "mae_kw": 97.51659066433501,
+              "rmse_kw": 131.94516209418177,
+              "wape_percent": 36.1534609744492,
+              "r2": 0.6817226005720429,
+              "persistence_mae_kw": 153.95554497329522
+            }
+          }
+        },
+        "mpev:A10": {
+          "rows": 5852,
+          "mae_ratio_vs_persistence": 0.7261629933098979,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 57.708882454267766,
+              "rmse_kw": 83.8180138993622,
+              "wape_percent": 24.228928805818388,
+              "r2": 0.8995647267169363,
+              "persistence_mae_kw": 70.62748948186668
+            },
+            "30_min": {
+              "mae_kw": 72.52199907718993,
+              "rmse_kw": 105.69522292000578,
+              "wape_percent": 30.441331661569105,
+              "r2": 0.8403667683913951,
+              "persistence_mae_kw": 94.62166398185185
+            },
+            "45_min": {
+              "mae_kw": 79.93708018081885,
+              "rmse_kw": 116.80307376124624,
+              "wape_percent": 33.546779590216666,
+              "r2": 0.8051382895343135,
+              "persistence_mae_kw": 114.08198982059497
+            },
+            "60_min": {
+              "mae_kw": 80.67781413772923,
+              "rmse_kw": 114.89524586550671,
+              "wape_percent": 33.85786051834045,
+              "r2": 0.8114498275711186,
+              "persistence_mae_kw": 130.0366749040237
+            }
+          }
+        },
+        "mpev:A2": {
+          "rows": 5852,
+          "mae_ratio_vs_persistence": 0.6371326895771475,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 104.51037398698521,
+              "rmse_kw": 142.7524799126895,
+              "wape_percent": 17.9642284520898,
+              "r2": 0.89957087691562,
+              "persistence_mae_kw": 140.61701324989588
+            },
+            "30_min": {
+              "mae_kw": 132.76267183215006,
+              "rmse_kw": 186.60103148366863,
+              "wape_percent": 22.825254547829328,
+              "r2": 0.8282891493073405,
+              "persistence_mae_kw": 191.90129832179863
+            },
+            "45_min": {
+              "mae_kw": 142.62018586525605,
+              "rmse_kw": 199.84693446912212,
+              "wape_percent": 24.52739461936091,
+              "r2": 0.8028516989814004,
+              "persistence_mae_kw": 233.99835861869363
+            },
+            "60_min": {
+              "mae_kw": 135.07519297237968,
+              "rmse_kw": 178.19996883954124,
+              "wape_percent": 23.23720237200088,
+              "r2": 0.8431203134885393,
+              "persistence_mae_kw": 268.0150998349402
+            }
+          }
+        },
+        "mpev:A3": {
+          "rows": 5852,
+          "mae_ratio_vs_persistence": 0.5430490423930666,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 113.9269567162293,
+              "rmse_kw": 204.61069098548006,
+              "wape_percent": 22.738647336503185,
+              "r2": 0.9462589271384516,
+              "persistence_mae_kw": 170.41486277991314
+            },
+            "30_min": {
+              "mae_kw": 146.51683735428895,
+              "rmse_kw": 278.7958829508132,
+              "wape_percent": 29.247046415583274,
+              "r2": 0.9001867821686099,
+              "persistence_mae_kw": 227.68907933009032
+            },
+            "45_min": {
+              "mae_kw": 147.5739731283659,
+              "rmse_kw": 281.13252023398076,
+              "wape_percent": 29.46336363588963,
+              "r2": 0.8984549671801192,
+              "persistence_mae_kw": 281.7407367546016
+            },
+            "60_min": {
+              "mae_kw": 112.42752421127118,
+              "rmse_kw": 175.74407991141408,
+              "wape_percent": 22.45801028161486,
+              "r2": 0.9602786037213126,
+              "persistence_mae_kw": 334.22743642656945
+            }
+          }
+        },
+        "mpev:A4": {
+          "rows": 5852,
+          "mae_ratio_vs_persistence": 0.49586204090562175,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 161.90539973237446,
+              "rmse_kw": 491.06042856025863,
+              "wape_percent": 14.233875808428362,
+              "r2": 0.9542422667559308,
+              "persistence_mae_kw": 276.9429716955029
+            },
+            "30_min": {
+              "mae_kw": 280.31260048672056,
+              "rmse_kw": 743.8235555583127,
+              "wape_percent": 24.639076090048334,
+              "r2": 0.895058924237073,
+              "persistence_mae_kw": 450.668419198952
+            },
+            "45_min": {
+              "mae_kw": 299.3010454453359,
+              "rmse_kw": 736.7611249109464,
+              "wape_percent": 26.30412141239426,
+              "r2": 0.8970804308005924,
+              "persistence_mae_kw": 612.0735860244797
+            },
+            "60_min": {
+              "mae_kw": 218.0215738710966,
+              "rmse_kw": 474.69089688348913,
+              "wape_percent": 19.165354105657677,
+              "r2": 0.9572583433485836,
+              "persistence_mae_kw": 757.4307342913448
+            }
+          }
+        },
+        "mpev:A5": {
+          "rows": 5852,
+          "mae_ratio_vs_persistence": 1.0905522618070527,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 4.03031582938773,
+              "rmse_kw": 5.770167286861102,
+              "wape_percent": 44.29925045421112,
+              "r2": 0.7399728325293201,
+              "persistence_mae_kw": 3.5500772174329667
+            },
+            "30_min": {
+              "mae_kw": 4.823543985135889,
+              "rmse_kw": 6.773786692530137,
+              "wape_percent": 52.986873880311805,
+              "r2": 0.6420303217198972,
+              "persistence_mae_kw": 4.26007040486037
+            },
+            "45_min": {
+              "mae_kw": 5.372747991972887,
+              "rmse_kw": 7.460094868256883,
+              "wape_percent": 58.99045244568442,
+              "r2": 0.5661346790662514,
+              "persistence_mae_kw": 4.950468823183708
+            },
+            "60_min": {
+              "mae_kw": 5.666227917083616,
+              "rmse_kw": 7.812698690546644,
+              "wape_percent": 62.20083169654267,
+              "r2": 0.5241788895639039,
+              "persistence_mae_kw": 5.613661278897764
+            }
+          }
+        },
+        "mpev:A6": {
+          "rows": 5852,
+          "mae_ratio_vs_persistence": 1.0467084814932273,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 5.853225040205704,
+              "rmse_kw": 7.626098007207392,
+              "wape_percent": 22.662557294924763,
+              "r2": 0.8370612358416355,
+              "persistence_mae_kw": 5.309759840297214
+            },
+            "30_min": {
+              "mae_kw": 6.927837504739538,
+              "rmse_kw": 9.099949975687515,
+              "wape_percent": 26.817198982481433,
+              "r2": 0.7681350338835535,
+              "persistence_mae_kw": 6.346124053215108
+            },
+            "45_min": {
+              "mae_kw": 7.727141210935523,
+              "rmse_kw": 10.102754265784915,
+              "wape_percent": 29.904228370082485,
+              "r2": 0.7143905996585627,
+              "persistence_mae_kw": 7.412217083046973
+            },
+            "60_min": {
+              "mae_kw": 8.059109665555887,
+              "rmse_kw": 10.336883008650881,
+              "wape_percent": 31.18590221726559,
+              "r2": 0.7010241524282936,
+              "persistence_mae_kw": 8.480325184551676
+            }
+          }
+        },
+        "mpev:A9": {
+          "rows": 5852,
+          "mae_ratio_vs_persistence": 0.9536452179019093,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 123.00051196780561,
+              "rmse_kw": 154.8069901124717,
+              "wape_percent": 20.72047166847494,
+              "r2": 0.5311995376069525,
+              "persistence_mae_kw": 127.2791727600525
+            },
+            "30_min": {
+              "mae_kw": 152.7169832795862,
+              "rmse_kw": 191.99651053192105,
+              "wape_percent": 25.728818879439807,
+              "r2": 0.27839007196531507,
+              "persistence_mae_kw": 160.09447079426184
+            },
+            "45_min": {
+              "mae_kw": 167.05100377052486,
+              "rmse_kw": 211.59712955518236,
+              "wape_percent": 28.145242594693308,
+              "r2": 0.12317690814990034,
+              "persistence_mae_kw": 176.85278967819238
+            },
+            "60_min": {
+              "mae_kw": 174.77724255181195,
+              "rmse_kw": 222.28880012727402,
+              "wape_percent": 29.45102225504178,
+              "r2": 0.032240215737071254,
+              "persistence_mae_kw": 184.03363310238356
+            }
+          }
+        }
+      }
+    },
+    "random_forest": {
+      "rows": 46816,
+      "mae_ratio_vs_persistence": 0.6577787637758141,
+      "macro_station_mae_kw": 79.2730322172376,
+      "pooled": {
+        "mae_kw": 79.2730322172376,
+        "rmse_kw": 149.26224071791594,
+        "wape_percent": 18.893969109174343,
+        "r2": 0.975871946279894
+      },
+      "per_horizon": {
+        "15_min": {
+          "mae_kw": 66.67534832260374,
+          "rmse_kw": 126.38567514500227,
+          "wape_percent": 15.890452112334325,
+          "r2": 0.9826978762338046
+        },
+        "30_min": {
+          "mae_kw": 78.97933813426565,
+          "rmse_kw": 147.6677590127946,
+          "wape_percent": 18.822547209631523,
+          "r2": 0.9763868829536044
+        },
+        "45_min": {
+          "mae_kw": 84.74426197515584,
+          "rmse_kw": 158.44562958750365,
+          "wape_percent": 20.19687381407206,
+          "r2": 0.9728197264223546
+        },
+        "60_min": {
+          "mae_kw": 86.69318043692519,
+          "rmse_kw": 161.96525104920835,
+          "wape_percent": 20.666462899109863,
+          "r2": 0.9715845660567255
+        }
+      },
+      "absolute_error_percentiles_kw": {
+        "p50": 35.810149931012056,
+        "p90": 205.06098862431006,
+        "p95": 291.5042632172543,
+        "p99": 577.3028005776036
+      },
+      "stations": {
+        "mpev:A1": {
+          "rows": 5852,
+          "mae_ratio_vs_persistence": 0.7041770907782505,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 71.65211420663339,
+              "rmse_kw": 97.75413637503755,
+              "wape_percent": 26.56123203309685,
+              "r2": 0.8253254478674686,
+              "persistence_mae_kw": 88.24380974448793
+            },
+            "30_min": {
+              "mae_kw": 84.48431678141203,
+              "rmse_kw": 114.68176279109834,
+              "wape_percent": 31.316584850861663,
+              "r2": 0.7596275414339405,
+              "persistence_mae_kw": 115.65987221027667
+            },
+            "45_min": {
+              "mae_kw": 91.3812420401562,
+              "rmse_kw": 124.43265695978218,
+              "wape_percent": 33.8739130868188,
+              "r2": 0.7169922032185355,
+              "persistence_mae_kw": 137.96649660557352
+            },
+            "60_min": {
+              "mae_kw": 94.21014725821765,
+              "rmse_kw": 127.17911681086525,
+              "wape_percent": 34.92762471589132,
+              "r2": 0.7043005829534914,
+              "persistence_mae_kw": 153.95554497329522
+            }
+          }
+        },
+        "mpev:A10": {
+          "rows": 5852,
+          "mae_ratio_vs_persistence": 0.7379492325324156,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 57.92566656409675,
+              "rmse_kw": 79.81705028244536,
+              "wape_percent": 24.319945067785365,
+              "r2": 0.9089242236687787,
+              "persistence_mae_kw": 70.62748948186668
+            },
+            "30_min": {
+              "mae_kw": 71.87915107540648,
+              "rmse_kw": 97.5551801479093,
+              "wape_percent": 30.171494240106984,
+              "r2": 0.8640080322359943,
+              "persistence_mae_kw": 94.62166398185185
+            },
+            "45_min": {
+              "mae_kw": 81.05966852239273,
+              "rmse_kw": 110.86000951312872,
+              "wape_percent": 34.01789041363103,
+              "r2": 0.8244633564104225,
+              "persistence_mae_kw": 114.08198982059497
+            },
+            "60_min": {
+              "mae_kw": 86.01312062022141,
+              "rmse_kw": 117.87179521533385,
+              "wape_percent": 36.09691551304364,
+              "r2": 0.8015538799140196,
+              "persistence_mae_kw": 130.0366749040237
+            }
+          }
+        },
+        "mpev:A2": {
+          "rows": 5852,
+          "mae_ratio_vs_persistence": 0.5812196728698131,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 99.23531810690646,
+              "rmse_kw": 129.43854254529222,
+              "wape_percent": 17.057502111802517,
+              "r2": 0.9174305150017137,
+              "persistence_mae_kw": 140.61701324989588
+            },
+            "30_min": {
+              "mae_kw": 116.8655731265854,
+              "rmse_kw": 152.77885063357488,
+              "wape_percent": 20.092141998051527,
+              "r2": 0.8848944838604911,
+              "persistence_mae_kw": 191.90129832179863
+            },
+            "45_min": {
+              "mae_kw": 124.64674975049975,
+              "rmse_kw": 163.23609935713705,
+              "wape_percent": 21.43637662931989,
+              "r2": 0.8684682876581493,
+              "persistence_mae_kw": 233.99835861869363
+            },
+            "60_min": {
+              "mae_kw": 127.9759130029292,
+              "rmse_kw": 168.0451954704882,
+              "wape_percent": 22.01590183771739,
+              "r2": 0.8604905374263144,
+              "persistence_mae_kw": 268.0150998349402
+            }
+          }
+        },
+        "mpev:A3": {
+          "rows": 5852,
+          "mae_ratio_vs_persistence": 0.35546142506188566,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 78.59903240190987,
+              "rmse_kw": 124.44342438433088,
+              "wape_percent": 15.687557451649345,
+              "r2": 0.9801210429731141,
+              "persistence_mae_kw": 170.41486277991314
+            },
+            "30_min": {
+              "mae_kw": 85.82979747703375,
+              "rmse_kw": 135.71064929477654,
+              "wape_percent": 17.13296653121782,
+              "r2": 0.9763493434587398,
+              "persistence_mae_kw": 227.68907933009032
+            },
+            "45_min": {
+              "mae_kw": 88.95121827604241,
+              "rmse_kw": 142.36263041347564,
+              "wape_percent": 17.75924327552493,
+              "r2": 0.9739607470679925,
+              "persistence_mae_kw": 281.7407367546016
+            },
+            "60_min": {
+              "mae_kw": 89.55401865476445,
+              "rmse_kw": 144.46519896937485,
+              "wape_percent": 17.888902969429616,
+              "r2": 0.973159563293411,
+              "persistence_mae_kw": 334.22743642656945
+            }
+          }
+        },
+        "mpev:A4": {
+          "rows": 5852,
+          "mae_ratio_vs_persistence": 0.24944979149580587,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 100.48753289302661,
+              "rmse_kw": 240.53914580747278,
+              "wape_percent": 8.83433823614898,
+              "r2": 0.9890209148354412,
+              "persistence_mae_kw": 276.9429716955029
+            },
+            "30_min": {
+              "mae_kw": 118.23419399857131,
+              "rmse_kw": 277.41111370698377,
+              "wape_percent": 10.392616305217942,
+              "r2": 0.9854033441538181,
+              "persistence_mae_kw": 450.668419198952
+            },
+            "45_min": {
+              "mae_kw": 126.01862612822411,
+              "rmse_kw": 296.5316917900235,
+              "wape_percent": 11.07516760246446,
+              "r2": 0.9833280351587278,
+              "persistence_mae_kw": 612.0735860244797
+            },
+            "60_min": {
+              "mae_kw": 126.27324280735881,
+              "rmse_kw": 301.4601940787074,
+              "wape_percent": 11.100146510746544,
+              "r2": 0.982761896126853,
+              "persistence_mae_kw": 757.4307342913448
+            }
+          }
+        },
+        "mpev:A5": {
+          "rows": 5852,
+          "mae_ratio_vs_persistence": 0.8652737160565487,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 3.253479085604908,
+              "rmse_kw": 5.016629119296735,
+              "wape_percent": 35.76064282849138,
+              "r2": 0.8034532323048945,
+              "persistence_mae_kw": 3.5500772174329667
+            },
+            "30_min": {
+              "mae_kw": 3.775895669123189,
+              "rmse_kw": 5.580641954843848,
+              "wape_percent": 41.47840430637422,
+              "r2": 0.7570306298435652,
+              "persistence_mae_kw": 4.26007040486037
+            },
+            "45_min": {
+              "mae_kw": 4.199580556361593,
+              "rmse_kw": 6.040141876682431,
+              "wape_percent": 46.10958069725143,
+              "r2": 0.7155797477693147,
+              "persistence_mae_kw": 4.950468823183708
+            },
+            "60_min": {
+              "mae_kw": 4.546932102874487,
+              "rmse_kw": 6.413406154369817,
+              "wape_percent": 49.91379849260821,
+              "r2": 0.6793590077008064,
+              "persistence_mae_kw": 5.613661278897764
+            }
+          }
+        },
+        "mpev:A6": {
+          "rows": 5852,
+          "mae_ratio_vs_persistence": 0.8775214188460507,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 5.002019090930066,
+              "rmse_kw": 6.518713876131613,
+              "wape_percent": 19.36685219854903,
+              "r2": 0.8809461370538287,
+              "persistence_mae_kw": 5.309759840297214
+            },
+            "30_min": {
+              "mae_kw": 5.75043556763684,
+              "rmse_kw": 7.449419371404669,
+              "wape_percent": 22.25955426173834,
+              "r2": 0.8446175476664248,
+              "persistence_mae_kw": 6.346124053215108
+            },
+            "45_min": {
+              "mae_kw": 6.348484851207545,
+              "rmse_kw": 8.212115493867204,
+              "wape_percent": 24.568794022535393,
+              "r2": 0.8112864799927971,
+              "persistence_mae_kw": 7.412217083046973
+            },
+            "60_min": {
+              "mae_kw": 6.830227021467477,
+              "rmse_kw": 8.790111561313818,
+              "wape_percent": 26.430561296812616,
+              "r2": 0.7838049840220388,
+              "persistence_mae_kw": 8.480325184551676
+            }
+          }
+        },
+        "mpev:A9": {
+          "rows": 5852,
+          "mae_ratio_vs_persistence": 0.8911777625657421,
+          "horizons": {
+            "15_min": {
+              "mae_kw": 117.24762423172183,
+              "rmse_kw": 147.28487813685527,
+              "wape_percent": 19.751349301092915,
+              "r2": 0.5756509665997279,
+              "persistence_mae_kw": 127.2791727600525
+            },
+            "30_min": {
+              "mae_kw": 145.01534137835617,
+              "rmse_kw": 181.58991042909605,
+              "wape_percent": 24.431293579399792,
+              "r2": 0.35449552521343086,
+              "persistence_mae_kw": 160.09447079426184
+            },
+            "45_min": {
+              "mae_kw": 155.34852567636233,
+              "rmse_kw": 195.23986117982147,
+              "wape_percent": 26.173574795727326,
+              "r2": 0.2535006819717841,
+              "persistence_mae_kw": 176.85278967819238
+            },
+            "60_min": {
+              "mae_kw": 158.14184202756792,
+              "rmse_kw": 199.21753093460063,
+              "wape_percent": 26.647856671766213,
+              "r2": 0.22270206479170684,
+              "persistence_mae_kw": 184.03363310238356
+            }
+          }
+        }
+      }
+    }
+  },
+  "test_network": {
+    "persistence": {
+      "stations": 8,
+      "timestamps": 5852,
+      "per_horizon": {
+        "15_min": {
+          "mae_kw": 627.1618327827464,
+          "rmse_kw": 1372.4215299653786,
+          "wape_percent": 18.683601438231083,
+          "r2": 0.8811635041539941
+        },
+        "30_min": {
+          "mae_kw": 937.10397512574,
+          "rmse_kw": 1967.0006870469133,
+          "wape_percent": 27.916611212529524,
+          "r2": 0.7559043377315526
+        },
+        "45_min": {
+          "mae_kw": 1216.0940891051155,
+          "rmse_kw": 2472.9153120646406,
+          "wape_percent": 36.22855738435639,
+          "r2": 0.6141618194925671
+        },
+        "60_min": {
+          "mae_kw": 1465.4924363965692,
+          "rmse_kw": 2915.782289079785,
+          "wape_percent": 43.669157298582455,
+          "r2": 0.4632215663079181
+        }
+      }
+    },
+    "previous_day": {
+      "stations": 8,
+      "timestamps": 5852,
+      "per_horizon": {
+        "15_min": {
+          "mae_kw": 413.2493130600122,
+          "rmse_kw": 600.0185362256578,
+          "wape_percent": 12.310993839624576,
+          "r2": 0.9772854505665659
+        },
+        "30_min": {
+          "mae_kw": 413.2863498319036,
+          "rmse_kw": 600.0944609453417,
+          "wape_percent": 12.311925521556578,
+          "r2": 0.9772809443781086
+        },
+        "45_min": {
+          "mae_kw": 413.20972781769694,
+          "rmse_kw": 599.9788590255756,
+          "wape_percent": 12.309896471114053,
+          "r2": 0.977287831104773
+        },
+        "60_min": {
+          "mae_kw": 413.1894610976046,
+          "rmse_kw": 599.9719764013565,
+          "wape_percent": 12.312336196803898,
+          "r2": 0.9772727545160597
+        }
+      }
+    },
+    "previous_week": {
+      "stations": 8,
+      "timestamps": 5852,
+      "per_horizon": {
+        "15_min": {
+          "mae_kw": 430.6941750557297,
+          "rmse_kw": 636.7167365388359,
+          "wape_percent": 12.830688807710805,
+          "r2": 0.974421956374541
+        },
+        "30_min": {
+          "mae_kw": 430.6824667572335,
+          "rmse_kw": 636.7043010790519,
+          "wape_percent": 12.830161113020136,
+          "r2": 0.9744243543693232
+        },
+        "45_min": {
+          "mae_kw": 430.70286284524724,
+          "rmse_kw": 636.7084122290738,
+          "wape_percent": 12.831032994887684,
+          "r2": 0.974421923071964
+        },
+        "60_min": {
+          "mae_kw": 430.62578317839944,
+          "rmse_kw": 636.6802622513042,
+          "wape_percent": 12.831908644088047,
+          "r2": 0.9744066200322778
+        }
+      }
+    },
+    "linear_regression": {
+      "stations": 8,
+      "timestamps": 5852,
+      "per_horizon": {
+        "15_min": {
+          "mae_kw": 369.34449001432216,
+          "rmse_kw": 788.8123240669645,
+          "wape_percent": 11.00303762780916,
+          "r2": 0.9607425427251777
+        },
+        "30_min": {
+          "mae_kw": 577.7974860344228,
+          "rmse_kw": 1213.3238587288422,
+          "wape_percent": 17.212762089751678,
+          "r2": 0.9071237838003431
+        },
+        "45_min": {
+          "mae_kw": 613.8769463896297,
+          "rmse_kw": 1220.5198605151033,
+          "wape_percent": 18.28795681062456,
+          "r2": 0.9060111328634128
+        },
+        "60_min": {
+          "mae_kw": 470.0197233232325,
+          "rmse_kw": 742.067049680697,
+          "wape_percent": 14.005780392635328,
+          "r2": 0.9652326838221547
+        }
+      }
+    },
+    "random_forest": {
+      "stations": 8,
+      "timestamps": 5852,
+      "per_horizon": {
+        "15_min": {
+          "mae_kw": 257.1135454472013,
+          "rmse_kw": 372.6897560360271,
+          "wape_percent": 7.659597182741982,
+          "r2": 0.9912366591566172
+        },
+        "30_min": {
+          "mae_kw": 309.1329476860706,
+          "rmse_kw": 441.3224603754134,
+          "wape_percent": 9.209164129708554,
+          "r2": 0.9877125121899502
+        },
+        "45_min": {
+          "mae_kw": 335.93511057773816,
+          "rmse_kw": 487.29832098706817,
+          "wape_percent": 10.007814806452629,
+          "r2": 0.9850177671130332
+        },
+        "60_min": {
+          "mae_kw": 341.801228923826,
+          "rmse_kw": 495.3637271204315,
+          "wape_percent": 10.185089503037364,
+          "r2": 0.9845070800818483
+        }
+      }
+    }
+  },
+  "held_out_station": {
+    "model": "random_forest",
+    "stations": {
+      "mpev:A1": {
+        "rows": 5852,
+        "mae_ratio_vs_persistence": 0.7305104881345503,
+        "horizons": {
+          "15_min": {
+            "mae_kw": 73.13161767366529,
+            "rmse_kw": 101.79600832418511,
+            "wape_percent": 27.109679700227485,
+            "r2": 0.810582173439629,
+            "persistence_mae_kw": 88.24380974448793
+          },
+          "30_min": {
+            "mae_kw": 87.47628335196646,
+            "rmse_kw": 121.1205490629563,
+            "wape_percent": 32.42564483438661,
+            "r2": 0.7318784956317039,
+            "persistence_mae_kw": 115.65987221027667
+          },
+          "45_min": {
+            "mae_kw": 95.69058282502655,
+            "rmse_kw": 131.82669931101054,
+            "wape_percent": 35.4713332131948,
+            "r2": 0.6823591072813693,
+            "persistence_mae_kw": 137.96649660557352
+          },
+          "60_min": {
+            "mae_kw": 99.0542269436874,
+            "rmse_kw": 134.53138358536071,
+            "wape_percent": 36.723526773917264,
+            "r2": 0.6691233833044079,
+            "persistence_mae_kw": 153.95554497329522
+          }
+        }
+      },
+      "mpev:A10": {
+        "rows": 5852,
+        "mae_ratio_vs_persistence": 0.7305258037225804,
+        "horizons": {
+          "15_min": {
+            "mae_kw": 57.223806876154306,
+            "rmse_kw": 79.99548950041061,
+            "wape_percent": 24.02527104729454,
+            "r2": 0.9085165499653571,
+            "persistence_mae_kw": 70.62748948186668
+          },
+          "30_min": {
+            "mae_kw": 71.22491143567312,
+            "rmse_kw": 98.34305725730225,
+            "wape_percent": 29.896875143657773,
+            "r2": 0.8618025599805083,
+            "persistence_mae_kw": 94.62166398185185
+          },
+          "45_min": {
+            "mae_kw": 80.17893688897261,
+            "rmse_kw": 111.83418545446231,
+            "wape_percent": 33.648278339764396,
+            "r2": 0.8213647653532987,
+            "persistence_mae_kw": 114.08198982059497
+          },
+          "60_min": {
+            "mae_kw": 85.34709922743109,
+            "rmse_kw": 119.12114271194828,
+            "wape_percent": 35.81740794754577,
+            "r2": 0.7973248430390711,
+            "persistence_mae_kw": 130.0366749040237
+          }
+        }
+      },
+      "mpev:A2": {
+        "rows": 5852,
+        "mae_ratio_vs_persistence": 0.6370171391192762,
+        "horizons": {
+          "15_min": {
+            "mae_kw": 104.28970300278527,
+            "rmse_kw": 136.7904248135095,
+            "wape_percent": 17.92629744273939,
+            "r2": 0.9077845385193647,
+            "persistence_mae_kw": 140.61701324989588
+          },
+          "30_min": {
+            "mae_kw": 128.24848864598877,
+            "rmse_kw": 168.44839828948233,
+            "wape_percent": 22.049152508922404,
+            "r2": 0.8600723851981517,
+            "persistence_mae_kw": 191.90129832179863
+          },
+          "45_min": {
+            "mae_kw": 140.92639257990564,
+            "rmse_kw": 185.98173290210357,
+            "wape_percent": 24.236101096909163,
+            "r2": 0.8292586790467535,
+            "persistence_mae_kw": 233.99835861869363
+          },
+          "60_min": {
+            "mae_kw": 143.61657966990953,
+            "rmse_kw": 189.22934439970078,
+            "wape_percent": 24.706590842677375,
+            "r2": 0.8230997548544993,
+            "persistence_mae_kw": 268.0150998349402
+          }
+        }
+      },
+      "mpev:A3": {
+        "rows": 5852,
+        "mae_ratio_vs_persistence": 0.6989946654723607,
+        "horizons": {
+          "15_min": {
+            "mae_kw": 140.5469945540784,
+            "rmse_kw": 185.10550611305104,
+            "wape_percent": 28.05173275479378,
+            "r2": 0.9560166440688512,
+            "persistence_mae_kw": 170.41486277991314
+          },
+          "30_min": {
+            "mae_kw": 167.83282763808495,
+            "rmse_kw": 219.52817875069886,
+            "wape_percent": 33.502050608151265,
+            "r2": 0.9381135040473301,
+            "persistence_mae_kw": 227.68907933009032
+          },
+          "45_min": {
+            "mae_kw": 188.1613201728665,
+            "rmse_kw": 248.30923014039058,
+            "wape_percent": 37.56668795275939,
+            "r2": 0.9207822981006439,
+            "persistence_mae_kw": 281.7407367546016
+          },
+          "60_min": {
+            "mae_kw": 189.2654689263695,
+            "rmse_kw": 237.11317702610071,
+            "wape_percent": 37.806808225320125,
+            "r2": 0.927693976703453,
+            "persistence_mae_kw": 334.22743642656945
+          }
+        }
+      },
+      "mpev:A4": {
+        "rows": 5852,
+        "mae_ratio_vs_persistence": 0.39561382355485897,
+        "horizons": {
+          "15_min": {
+            "mae_kw": 125.6743790371316,
+            "rmse_kw": 322.58566953516845,
+            "wape_percent": 11.048633995362604,
+            "r2": 0.980253743863675,
+            "persistence_mae_kw": 276.9429716955029
+          },
+          "30_min": {
+            "mae_kw": 174.25218707752714,
+            "rmse_kw": 436.5635932538836,
+            "wape_percent": 15.316517662087486,
+            "r2": 0.9638506337841155,
+            "persistence_mae_kw": 450.668419198952
+          },
+          "45_min": {
+            "mae_kw": 239.05239134855103,
+            "rmse_kw": 573.0461947907701,
+            "wape_percent": 21.009158576774567,
+            "r2": 0.9377378919071222,
+            "persistence_mae_kw": 612.0735860244797
+          },
+          "60_min": {
+            "mae_kw": 266.19862967520356,
+            "rmse_kw": 622.5333220034647,
+            "wape_percent": 23.400395243373946,
+            "r2": 0.9264885905243728,
+            "persistence_mae_kw": 757.4307342913448
+          }
+        }
+      },
+      "mpev:A5": {
+        "rows": 5852,
+        "mae_ratio_vs_persistence": 1.0954421391951055,
+        "horizons": {
+          "15_min": {
+            "mae_kw": 4.010519181441093,
+            "rmse_kw": 5.508640278417013,
+            "wape_percent": 44.08165543122376,
+            "r2": 0.763009605885701,
+            "persistence_mae_kw": 3.5500772174329667
+          },
+          "30_min": {
+            "mae_kw": 4.82536593971973,
+            "rmse_kw": 6.421759162380048,
+            "wape_percent": 53.00688814327844,
+            "r2": 0.6782702389555753,
+            "persistence_mae_kw": 4.26007040486037
+          },
+          "45_min": {
+            "mae_kw": 5.385933514491235,
+            "rmse_kw": 7.10056007433177,
+            "wape_percent": 59.13522378806865,
+            "r2": 0.6069466974058576,
+            "persistence_mae_kw": 4.950468823183708
+          },
+          "60_min": {
+            "mae_kw": 5.789979605525437,
+            "rmse_kw": 7.616135294970849,
+            "wape_percent": 63.559311810221985,
+            "r2": 0.5478205136399592,
+            "persistence_mae_kw": 5.613661278897764
+          }
+        }
+      },
+      "mpev:A6": {
+        "rows": 5852,
+        "mae_ratio_vs_persistence": 1.0239445732770367,
+        "horizons": {
+          "15_min": {
+            "mae_kw": 5.672208359666887,
+            "rmse_kw": 7.252290931285797,
+            "wape_percent": 21.96169565610695,
+            "r2": 0.8526432314942536,
+            "persistence_mae_kw": 5.309759840297214
+          },
+          "30_min": {
+            "mae_kw": 6.7531997282027785,
+            "rmse_kw": 8.590170936591043,
+            "wape_percent": 26.14118774520278,
+            "r2": 0.7933855290566109,
+            "persistence_mae_kw": 6.346124053215108
+          },
+          "45_min": {
+            "mae_kw": 7.553068048585558,
+            "rmse_kw": 9.612024716146063,
+            "wape_percent": 29.230560909126957,
+            "r2": 0.7414630172913039,
+            "persistence_mae_kw": 7.412217083046973
+          },
+          "60_min": {
+            "mae_kw": 8.008559436696283,
+            "rmse_kw": 10.167927304739619,
+            "wape_percent": 30.990290721740998,
+            "r2": 0.7107177618684511,
+            "persistence_mae_kw": 8.480325184551676
+          }
+        }
+      },
+      "mpev:A9": {
+        "rows": 5852,
+        "mae_ratio_vs_persistence": 0.991405708670515,
+        "horizons": {
+          "15_min": {
+            "mae_kw": 125.99952294501699,
+            "rmse_kw": 158.5177466173002,
+            "wape_percent": 21.225680313484634,
+            "r2": 0.5084556846649819,
+            "persistence_mae_kw": 127.2791727600525
+          },
+          "30_min": {
+            "mae_kw": 159.85520689987902,
+            "rmse_kw": 201.0898580849554,
+            "wape_percent": 26.93142292977796,
+            "r2": 0.20841753785705208,
+            "persistence_mae_kw": 160.09447079426184
+          },
+          "45_min": {
+            "mae_kw": 175.92097463342648,
+            "rmse_kw": 221.22906233153068,
+            "wape_percent": 29.639681275751244,
+            "r2": 0.04153382227680613,
+            "persistence_mae_kw": 176.85278967819238
+          },
+          "60_min": {
+            "mae_kw": 180.80202232979363,
+            "rmse_kw": 227.53186192299106,
+            "wape_percent": 30.466234079718923,
+            "r2": -0.013950722570233998,
+            "persistence_mae_kw": 184.03363310238356
+          }
+        }
+      }
+    }
+  },
+  "rf_feature_importance": {
+    "power_now": 0.0708768842863338,
+    "power_15m_ago": 0.08998174547215787,
+    "power_1h_ago": 0.03544077445343734,
+    "yesterday_next_15m": 0.03148662014897853,
+    "yesterday_next_60m": 0.20213590818154953,
+    "last_week_next_15m": 0.023813924475430744,
+    "last_week_next_60m": 0.12567222627789087,
+    "mean_last_1h": 0.1513174981369825,
+    "mean_last_24h": 0.017240863736621138,
+    "mean_last_7d_kw": 0.05115051724779024,
+    "hour_sin": 0.11052991399313637,
+    "hour_cos": 0.08503234943715644,
+    "day_of_week": 0.004295379346386282,
+    "is_weekend": 0.0010253948061485327
+  },
+  "rows": {
+    "train": 202920,
+    "test": 46816
+  },
+  "artifact": {
+    "file": "evos_forecaster.joblib",
+    "sha256": "08ef4c58592d8aa8464857ea4a5bcabfb67d4358a099ba2c710fa2a546d72c65"
+  }
+}
