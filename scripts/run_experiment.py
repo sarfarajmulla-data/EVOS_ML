@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 
@@ -11,15 +12,38 @@ from evos_ml.training.forecasting import train_experiment
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW_DIR = ROOT / "data" / "raw" / "mp_evdata"
-REPORT_DIR = ROOT / "artifacts" / "reports"
-MODEL_PATH = ROOT / "artifacts" / "models" / "mp_evdata_a1.joblib"
+DEFAULT_ARTIFACTS = ROOT / "artifacts"
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--output-root",
+        type=Path,
+        default=DEFAULT_ARTIFACTS,
+        help=(
+            "Write reports and the model under this directory. Use a new "
+            "directory to preserve previous benchmark outputs."
+        ),
+    )
+    args = parser.parse_args()
+    report_dir = args.output_root / "reports"
+    model_path = args.output_root / "models" / "mp_evdata_a1.joblib"
+    expected_outputs = [
+        report_dir / "mp_evdata_inspection.json",
+        report_dir / "mp_evdata_a1_evaluation.json",
+        model_path,
+    ]
+    if any(path.exists() for path in expected_outputs):
+        raise SystemExit(
+            "Refusing to overwrite existing experiment outputs. Choose a new "
+            "--output-root to preserve previous results."
+        )
+
     workbook, manifest = acquire_mp_evdata(RAW_DIR)
     inspection = inspect_workbook(workbook)
-    REPORT_DIR.mkdir(parents=True, exist_ok=True)
-    (REPORT_DIR / "mp_evdata_inspection.json").write_text(
+    report_dir.mkdir(parents=True, exist_ok=True)
+    (report_dir / "mp_evdata_inspection.json").write_text(
         json.dumps(inspection, indent=2) + "\n", encoding="utf-8"
     )
 
@@ -49,8 +73,8 @@ def main() -> None:
     }
     report = train_experiment(
         profile,
-        MODEL_PATH,
-        REPORT_DIR / "mp_evdata_a1_evaluation.json",
+        model_path,
+        report_dir / "mp_evdata_a1_evaluation.json",
         manifest,
         station_metadata,
         station_id=station_id,

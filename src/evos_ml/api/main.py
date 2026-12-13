@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import os
 from contextlib import asynccontextmanager
 from functools import lru_cache
@@ -18,9 +19,19 @@ from evos_ml.api.schemas import (
     PredictionRequest,
     PredictionResponse,
 )
+from evos_ml.api.session_energy import (
+    MODEL_PATHS as SESSION_ENERGY_MODEL_PATHS,
+)
+from evos_ml.api.session_energy import (
+    load_model_bundle as load_session_energy_model_bundle,
+)
 from evos_ml.api.session_energy import router as session_energy_router
 from evos_ml.data_processing.mp_evdata import PROFILE_INTERVAL
-from evos_ml.training.forecasting import FEATURE_COLUMNS, build_api_features
+from evos_ml.training.forecasting import (
+    FEATURE_COLUMNS,
+    bound_load_prediction,
+    build_api_features,
+)
 
 MODEL_PATH = Path(
     os.environ.get("EVOS_ML_MODEL_PATH", "artifacts/models/mp_evdata_a1.joblib")
@@ -35,7 +46,7 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(
     title="EVOS ML Engine",
-    version="0.1.0",
+    version="0.2.0",
     description=(
         "A 15-minute MP-EVData A1 station-load experiment with separate "
         "source-specific daily session-energy experiments."
@@ -87,6 +98,10 @@ def _require_bundle() -> dict[str, Any]:
 
 @app.get("/health")
 def health() -> dict[str, object]:
+    session_energy_status = {
+        dataset: _session_energy_model_health(dataset)
+        for dataset in SESSION_ENERGY_MODEL_PATHS
+    }
     try:
         bundle = load_model_bundle()
     except FileNotFoundError:
@@ -94,12 +109,14 @@ def health() -> dict[str, object]:
             "status": "ok",
             "model_available": False,
             "model_loaded": False,
+            "session_energy_models": session_energy_status,
         }
     except RuntimeError:
         return {
             "status": "ok",
             "model_available": False,
             "model_loaded": False,
+            "session_energy_models": session_energy_status,
         }
     return {
         "status": "ok",
@@ -107,6 +124,21 @@ def health() -> dict[str, object]:
         "model_loaded": load_model_bundle.cache_info().currsize > 0,
         "station_id": bundle["station_id"],
         "selected_model": bundle["selected_model"],
+        "session_energy_models": session_energy_status,
+    }
+
+
+def _session_energy_model_health(dataset: str) -> dict[str, object]:
+    try:
+        bundle = load_session_energy_model_bundle(dataset)
+    except FileNotFoundError:
+        return {"model_available": False, "reason": "artifact_missing"}
+    except RuntimeError:
+        return {"model_available": False, "reason": "artifact_incompatible"}
+    return {
+        "model_available": True,
+        "model_name": bundle["selected_model"],
+        "model_version": bundle["model_version"],
     }
 
 
@@ -128,7 +160,15 @@ def model_metadata() -> dict[str, object]:
             "station_id": "A1 only",
             "last_observed_at": "timezone-naive local timestamp on a 15-minute boundary",
             "recent_load_kw": "exactly 672 finite values in [0, 5000], oldest first",
+            "recent_observation_timestamps": (
+                "exactly 672 matching, consecutive 15-minute timestamps ending "
+                "at last_observed_at"
+            ),
         },
+        "prediction_output_bounds_kw": bundle.get(
+            "prediction_output_bounds_kw",
+            {"minimum": 0.0, "maximum": 5000.0},
+        ),
         "test_metrics": bundle["test_metrics"],
     }
 
@@ -174,12 +214,15 @@ def _predict_one(
     else:
         raise RuntimeError(f"Unsupported serialized model selection: {model_name}")
 
+    if not math.isfinite(prediction):
+        raise RuntimeError("A1 model returned a non-finite prediction")
+
     return PredictionResponse(
         station_id=request.station_id,
         dataset=bundle["training_data"]["dataset"],
         target=bundle["target"],
         forecast_for=forecast_for,
-        predicted_load_kw=min(5000.0, max(0.0, prediction)),
+        predicted_load_kw=bound_load_prediction(prediction),
         unit="kW",
         model_name=model_name,
         model_version=bundle["model_version"],

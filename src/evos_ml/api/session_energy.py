@@ -145,7 +145,8 @@ def _model_metadata(bundle: dict[str, Any]) -> dict[str, Any]:
         "training_timestamp": bundle["trained_at_utc"],
         "forecast_horizon_days": bundle["forecast_horizon_days"],
         "required_history": (
-            "28 consecutive, timezone-naive calendar days; oldest observation first"
+            "28 dated, consecutive calendar observations from this source; "
+            "oldest first and ending on last_observed_date"
         ),
         "test_metrics": bundle["test_metrics"],
         "interpretation_limit": (
@@ -159,8 +160,12 @@ def _predict_one(
     request: SessionEnergyPredictionRequest, bundle: dict[str, Any]
 ) -> SessionEnergyPredictionResponse:
     forecast_for = request.last_observed_date + timedelta(days=1)
+    recent_values = [
+        observation.session_start_energy_kwh
+        for observation in request.recent_observations
+    ]
     features = build_daily_api_features(
-        request.recent_daily_session_energy_kwh, pd.Timestamp(forecast_for)
+        recent_values, pd.Timestamp(forecast_for)
     )
     selected_model = bundle["selected_model"]
     if selected_model == "persistence":

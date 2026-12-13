@@ -62,14 +62,22 @@ from adding A2.
 |---|---:|---:|---:|---:|
 | Previous-interval persistence | 4.1208 | 19.2681 | 50.5172% | 0.8027 |
 | Previous-day seasonal naive | 252.9229 | 312.9217 | 3100.5746% | -51.0255 |
-| Histogram Gradient Boosting | 60.4557 | 81.0965 | 741.1251% | -2.4942 |
+| Histogram Gradient Boosting | 60.1295 | 81.0335 | 737.1255% | -2.4888 |
 
 On A2's same-date holdout, previous-interval persistence achieved 9.0260 kW
-MAE while the pooled model achieved 113.4730 kW MAE (152.3012 kW RMSE,
-549.0628% WAPE, R² -1.7799). Both station results show that the learned model
+MAE while the pooled model achieved 113.3329 kW MAE (152.2950 kW RMSE,
+548.3848% WAPE, R² -1.7797). Both station results show that the learned model
 does not beat persistence on this forward date. The large errors make this
 model unsuitable for operational use without additional representative
 chronological data and investigation of holiday/regime behavior.
+
+The original saved 0.1.0 report scored raw HGB outputs before the API's
+0–5,000 kW clipping; one A1 holdout prediction was `-31.32 kW`. The corrected
+0.2.0 run applies the same bounds during validation and testing as inference.
+The selected algorithm and rolling-fold MAE were unchanged, but API-consistent
+A1 holdout MAE is `60.1295 kW` (not the original raw `60.4557 kW`). The old
+report and model artifacts were preserved; the corrected run was written to a
+separate audit output root. Either score remains far worse than persistence.
 
 These are real forward-held-out predictions from the acquired source for one
 day and two aligned stations. They do not establish generalization to another
@@ -88,6 +96,9 @@ model's MAE was `54.23 kW`, compared with `60.46 kW` for the pooled model and
 baseline. Since the holdout had already been used to evaluate the pooled
 experiment, this comparison must not be interpreted as a fresh model-selection
 result or evidence of improved generalization.
+Those historical A1-only figures use the pre-audit scoring path and have not
+been recomputed with API-aligned clipping; they are retained as historical
+sensitivity evidence, not directly comparable to the corrected pooled result.
 
 ## Jiaxing charging-post 77 session-start energy pilot
 
@@ -290,6 +301,68 @@ best simple baseline, but the holdout is short, the source spans one year, and
 R² is only `0.157`. Treat this as a source-specific research result, not a
 high-accuracy operational model or a general regional forecast.
 
+## Audit reliability diagnostics for the daily experiments
+
+The original chronological validation windows and selected models were
+preserved. As a post-selection audit, every tree candidate was also scored on
+the existing final holdout, alongside all three simple baselines. These
+additional comparisons did not change model selection. Because the final
+holdouts have now been inspected in more detail, future model changes require
+a genuinely new future holdout rather than further tuning against these dates.
+
+### GridCharge May–July 2025 holdout
+
+| Candidate or baseline | MAE (kWh/day) | RMSE (kWh/day) | WAPE | R² |
+|---|---:|---:|---:|---:|
+| Random Forest | 13,758.36 | 22,717.36 | 14.65% | 0.034 |
+| Extra Trees (selected on validation) | 13,234.57 | 21,704.35 | 14.09% | 0.119 |
+| Histogram Gradient Boosting | 16,793.99 | 24,811.46 | 17.88% | -0.152 |
+| Persistence | 18,261.57 | 33,166.40 | 19.44% | -1.058 |
+| Previous-week | 15,270.22 | 30,499.86 | 16.26% | -0.741 |
+| Four-week same-weekday mean | 13,534.65 | 22,976.61 | 14.41% | 0.012 |
+
+Extra Trees lowers holdout MAE by only `2.2%` versus the strongest simple
+baseline on this holdout. Its MAE is `11,465.11` in May, `20,234.85` in June,
+and `8,229.57` in July. On weekdays the selected model has MAE `13,888.72`
+(66 days); on weekends MAE is `11,574.03` (26 days). The top actual-demand
+quartile has MAE `22,212.52`, versus `8,227.07` in the upper-middle quartile.
+The selected model's median absolute error is `8,878.62 kWh/day`, its 95th
+percentile absolute error is `34,358.58`, and its largest absolute error is
+`149,237.32`. The long tail and month-to-month variation limit confidence in
+the small aggregate gain.
+
+### IEEE July–September 2022 holdout
+
+| Candidate or baseline | MAE (kWh/day) | RMSE (kWh/day) | WAPE | R² |
+|---|---:|---:|---:|---:|
+| Random Forest (selected on validation) | 497.56 | 733.66 | 11.83% | 0.157 |
+| Extra Trees | 462.40 | 683.06 | 11.00% | 0.269 |
+| Histogram Gradient Boosting | 502.28 | 705.78 | 11.94% | 0.220 |
+| Persistence | 569.74 | 805.59 | 13.55% | -0.016 |
+| Previous-week | 614.69 | 923.80 | 14.62% | -0.337 |
+| Four-week same-weekday mean | 538.10 | 807.82 | 12.80% | -0.022 |
+
+Random Forest remained selected because its rolling-validation MAE (`332.42`)
+was lower than Extra Trees (`337.28`); the holdout was not used to switch to
+Extra Trees, even though its retrospective test MAE is lower. This ranking
+change is evidence that model choice is sensitive to the period, not a reason
+to retune on the same holdout. The selected Random Forest has weekday MAE
+`435.98` (50 days) and weekend MAE `668.62` (18 days). Its lowest actual-demand
+quartile has MAE `928.75`, versus `212.17` in the upper-middle quartile.
+Its median absolute error is `329.13 kWh/day`, 95th percentile absolute error
+`1,247.59`, and maximum absolute error `3,656.23`.
+
+The generated machine-readable reports contain date-level actuals,
+predictions, and residuals; candidate and baseline metrics; monthly,
+weekday/weekend, and rank-based demand-quartile metrics; and error-distribution
+summaries. Demand quartiles are descriptive groups formed from each holdout's
+actual values; they are not features and do not influence training or
+selection. Prediction intervals are not estimated because these few,
+serially-correlated holdout periods cannot establish calibrated coverage.
+No formal significance test is claimed. The single, short, time-dependent
+holdout per source does not establish that either improvement is statistically
+significant or practically stable.
+
 ## Zenodo 18727698 comparison and blocked ACN access
 
 The additional Zenodo release is licensed CC BY 4.0 and was checksum-verified.
@@ -309,22 +382,29 @@ experiment, not merged into these daily energy targets or the A1 power target.
 
 ## Reproduction and limitations
 
-Run `python scripts/run_experiment.py` for MP-EVData A1 and
+Run `python scripts/run_experiment.py --output-root artifacts/audit_runs/new-run-name`
+for MP-EVData A1 and
 `python scripts/run_jiaxing_experiment.py` or
 `python scripts/run_scotland_experiment.py` for their separate transaction
-experiments. Run `python scripts/run_expanded_experiments.py` to acquire and
-evaluate GridCharge and IEEE independently, profile Zenodo 18727698, and
-regenerate the corresponding daily session-energy artifacts. Reports contain
-the validation scores, untouched holdout predictions and metrics. The
-serialized inference bundles are then refit on all observed dates **after**
-the holdout evaluation; the holdout does not influence model selection.
+experiments. Run
+`python scripts/run_expanded_experiments.py --output-root artifacts/audit_runs/new-run-name`
+to acquire and evaluate GridCharge and IEEE independently, profile Zenodo 18727698, and
+regenerate the corresponding daily session-energy artifacts. For every run,
+choose an unused output root for the A1, GridCharge, and IEEE runners; they
+refuse to overwrite existing benchmark files. Reports contain validation scores,
+holdout predictions and metrics. Candidate and subgroup diagnostics on the
+existing GridCharge and IEEE holdouts are retrospective; do not use those
+periods for further tuning. The serialized inference bundles are refit on all
+observed dates **after** holdout evaluation; the holdout does not influence
+model selection.
 Downloaded source data and generated artifacts are excluded from Git.
 
 Neither experiment uses weather, price, infrastructure, or another dataset as
 a feature. The MP-EVData API is only compatible with its A1 kW artifact; a
 Jiaxing session-energy model is intentionally rejected by that API. The
-source-specific daily APIs require 28 consecutive observations from the
-matching dataset and return only reported session-start energy. Never fill
-missing dates with zeros or interpret these endpoints as station-kW forecasts.
+source-specific daily APIs require 28 dated, consecutive observations from the
+matching dataset, validate oldest-first order and end date, and return only
+reported session-start energy. Never fill missing dates with zeros or
+interpret these endpoints as station-kW forecasts.
 Some Figshare records have incomplete license metadata; check publisher terms
 before redistribution or external reuse.

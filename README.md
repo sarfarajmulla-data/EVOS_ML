@@ -14,7 +14,7 @@ weather/solar data are not treated as measured station power.
 
 | Experiment | Forecast target | Chronological result | Intended use |
 |---|---|---|---|
-| MP-EVData A1 | Next 15-minute station-level power (`kW`) | HGB rolling-fold MAE: `60.11 kW`; on 2025-01-01 HGB MAE `60.46 kW` vs persistence `4.12 kW` | Research baseline only; **not ready for operational use** |
+| MP-EVData A1 | Next 15-minute station-level power (`kW`) | HGB rolling-fold MAE: `60.11 kW`; API-aligned 2025-01-01 MAE `60.13 kW` vs persistence `4.12 kW` | Research baseline only; **not ready for operational use** |
 | Jiaxing post 77 | Session `kWh` associated with starts in a 15-minute bin | Test WAPE `137.46%`, R² `0.063` | Weak exploratory session-start-energy pilot |
 | ChargePlaceScotland | Recorded session-start `kWh` summed by 15-minute bin | Jan–Feb 2025 holdout: Extra Trees MAE `132.39 kWh/bin`, WAPE `16.25%`; persistence MAE `178.35 kWh/bin`, WAPE `21.89%` | Separate recorded-session-energy experiment; **not station load** |
 | GridCharge | Reported session `kWh` summed by source start date | May–July 2025 holdout: Extra Trees MAE `13,234.57 kWh/day`, WAPE `14.09%`; four-week weekday baseline MAE `13,534.65 kWh/day` | Source-specific research model; only `2.2%` better MAE than the strongest simple test baseline |
@@ -53,7 +53,7 @@ directories. Network access is required on a first run.
 ### MP-EVData A1 station power
 
 ```bash
-python scripts/run_experiment.py
+python scripts/run_experiment.py --output-root artifacts/audit_runs/my-a1-run
 ```
 
 Uses the 2024 A1 15-minute `power` profile for training and model selection,
@@ -62,6 +62,9 @@ previous-day seasonal persistence, Random Forest, Extra Trees, and Histogram
 Gradient Boosting using expanding chronological validation windows. A2 is used
 only as aligned historical training data; it did not demonstrate a validation
 improvement over A1-only training. See the [full evaluation](docs/MODEL_EVALUATION.md).
+The runner refuses to overwrite an existing report or model. Choose a new
+output root for each run; set `EVOS_ML_MODEL_PATH` to the new model path when
+serving a non-default artifact.
 
 ### Jiaxing transaction pilot
 
@@ -94,7 +97,7 @@ not prove that no real charging occurred or that every session was captured.
 ### Additional daily session-energy experiments
 
 ```bash
-python scripts/run_expanded_experiments.py
+python scripts/run_expanded_experiments.py --output-root artifacts/audit_runs/my-run
 ```
 
 This reproducible command acquires checksum/revision-verified GridCharge and
@@ -109,7 +112,11 @@ already present. ACN-Data remains unavailable until a registered API token is
 configured; the pipeline does not fabricate current-to-power conversions.
 
 The script writes source profiles and evaluation JSON to
-`artifacts/reports/`, and separate Joblib bundles to `artifacts/models/`.
+`<output-root>/reports/`, and separate Joblib bundles to
+`<output-root>/models/`. Choose a new output-root for each run: the runner
+refuses to overwrite existing reports or models so the published benchmark is
+preserved. To serve models from a non-default output root, configure
+`EVOS_ML_GRIDCHARGE_MODEL_PATH` and `EVOS_ML_IEEE_MODEL_PATH`.
 GridCharge session energy uses the `Consumed(kWh)` field; the IEEE experiment
 uses the publisher's `Demand` field. Both targets are aggregated by the source
 session-start calendar date. Missing calendar dates are never zero-filled.
@@ -134,8 +141,9 @@ status is recorded.
 Train the MP-EVData experiment first, then start the service:
 
 ```bash
-python scripts/run_experiment.py
-python scripts/start_api.py
+python scripts/run_experiment.py --output-root artifacts/audit_runs/my-a1-run
+EVOS_ML_MODEL_PATH=artifacts/audit_runs/my-a1-run/models/mp_evdata_a1.joblib \
+  python scripts/start_api.py
 ```
 
 The service binds to `127.0.0.1:8000`. Interactive OpenAPI docs are at
@@ -143,7 +151,7 @@ The service binds to `127.0.0.1:8000`. Interactive OpenAPI docs are at
 
 | Method and route | Purpose |
 |---|---|
-| `GET /health` | Service status and model availability |
+| `GET /health` | Service liveness and per-model availability |
 | `GET /v1/model` | Model and training metadata; `/metadata` is an alias |
 | `POST /v1/predict` | One next-interval A1 forecast; `/predict` is an alias |
 | `POST /predict/batch` | Up to 100 A1 predictions |
@@ -153,12 +161,15 @@ The service binds to `127.0.0.1:8000`. Interactive OpenAPI docs are at
 | `POST /v1/session-energy/ieee/predict` | IEEE next-day session-start energy |
 
 The request contract requires `station_id: "A1"`, a timezone-naive local-clock
-timestamp aligned to a 15-minute boundary, and exactly 672 consecutive
-non-negative, finite A1 load values in kW, oldest first. These are the latest
-seven days of observed data; the model forecasts the next interval only. The
+timestamp aligned to a 15-minute boundary, exactly 672 finite A1 load values
+in `[0, 5000]` kW, and 672 matching timestamps, oldest first. The timestamps
+must be consecutive quarter-hours and the final one must match
+`last_observed_at`. These are the latest seven days of observed data; the model
+forecasts the next interval only and bounds its result to `[0, 5000]` kW. The
 source supplies no timezone, so this API cannot resolve daylight-saving
-ambiguities. It does not retrieve telemetry, predict other stations, or
-guarantee grid safety.
+ambiguities. It validates the submitted times but cannot verify that the
+measurements came from A1. It does not retrieve telemetry, predict other
+stations, or guarantee grid safety.
 
 Invalid requests return HTTP 422. If the model is missing, metadata and
 prediction routes return HTTP 503 while health remains available and reports
@@ -166,15 +177,18 @@ prediction routes return HTTP 503 while health remains available and reports
 application startup explicitly. Set `EVOS_ML_MODEL_PATH` to override the
 default `artifacts/models/mp_evdata_a1.joblib` path.
 
-The session-energy endpoints require the latest 28 consecutive daily
-session-energy observations from the matching source, in kWh and oldest first,
-plus `last_observed_date`. They forecast the next source calendar date. Do not
-send another dataset's history or fill missing source dates with zeros. These
-are experimental aggregate targets, not station-level predictions. Override
-their artifact paths with `EVOS_ML_GRIDCHARGE_MODEL_PATH` and
-`EVOS_ML_IEEE_MODEL_PATH`. All API routes are unauthenticated and bind locally
-by default; do not expose them publicly without adding appropriate access
-controls.
+The session-energy endpoints require 28 dated observations from the matching
+source, oldest first, each with a `date` and `session_start_energy_kwh` value.
+The dates must be consecutive and end on `last_observed_date`; this allows the
+API to reject gaps and misordered histories rather than trusting a numeric
+array's length. The service validates caller-supplied dates and values but
+cannot prove their source provenance. The endpoints forecast the next source
+calendar date. Do not send another dataset's history or fill missing source
+dates with zeros. These are experimental aggregate targets, not station-level
+predictions. Override their artifact paths with
+`EVOS_ML_GRIDCHARGE_MODEL_PATH` and `EVOS_ML_IEEE_MODEL_PATH`. All API routes
+are unauthenticated and bind locally by default; do not expose them publicly
+without adding appropriate access controls.
 
 See the [integration guide](docs/INTEGRATION_GUIDE.md) for a Node.js example.
 Use current A1-compatible measurements in requests; the API does not fetch or

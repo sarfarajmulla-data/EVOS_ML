@@ -9,8 +9,8 @@ counts rather than power, so they were excluded from the kW task. For station
 A1, I compared persistence baselines, Random Forest, Extra Trees, and Histogram
 Gradient Boosting using three expanding chronological validation windows and a
 forward holdout. Histogram Gradient Boosting had the lowest mean fold MAE
-(60.11 kW), but on the only available later day, 2025-01-01, its MAE was 60.46
-kW while persistence's was 4.12 kW. A2 observations are included in final
+(60.11 kW), but on the only available later day, 2025-01-01, its API-aligned
+MAE was 60.13 kW while persistence's was 4.12 kW. A2 observations are included in final
 fitting, but pooling did not improve the separate validation-window MAE. This
 one-day result is a warning, not evidence of
 deployment readiness or broad generalization. Jiaxing transactions are handled
@@ -40,9 +40,9 @@ timeline) select among persistence, tree models, and 27 gradient-boosting
 configurations. Because late-2024 observations were inspected during
 development, the later available day, 2025-01-01 (96 intervals), is reported as
 a limited forward diagnostic rather than a clean independent test. On A1,
-selected Histogram Gradient Boosting achieved MAE 60.46 kW, RMSE 81.10 kW,
-WAPE 741.13%, and R² -2.494; persistence achieved MAE 4.12 kW. A2's pooled
-model MAE was 113.47 kW compared with 9.03 kW for persistence. Both results
+selected Histogram Gradient Boosting achieved API-aligned MAE 60.13 kW,
+RMSE 81.03 kW, WAPE 737.13%, and R² -2.489; persistence achieved MAE 4.12 kW.
+A2's pooled model MAE was 113.33 kW compared with 9.03 kW for persistence. Both results
 are poor for the learned model. One day is not enough to distinguish a holiday
 effect from a broader regime shift. Actual/predicted, model-comparison, and
 error-distribution plots are generated with the report.

@@ -1,6 +1,7 @@
 import joblib
 import numpy as np
 import pandas as pd
+import pytest
 
 from evos_ml.training.daily_sessions import (
     build_daily_supervised_frame,
@@ -68,4 +69,54 @@ def test_daily_experiment_serializes_a_chronologically_selected_model(tmp_path):
     assert bundle["experiment_id"] == "test_daily"
     assert bundle["selected_model"] == report["selected_model"]
     assert len(report["test_predictions"]) == 30
+    first_prediction = report["test_predictions"][0]
+    assert first_prediction["error"] == (
+        first_prediction["predicted"] - first_prediction["actual"]
+    )
+    assert set(first_prediction["candidate_errors"]) == {
+        "random_forest",
+        "extra_trees",
+        "hist_gradient_boosting",
+    }
+    assert set(report["test_metrics"]["candidate_models"]) == {
+        "random_forest",
+        "extra_trees",
+        "hist_gradient_boosting",
+    }
+    assert set(report["test_reliability_diagnostics"]["by_weekday_or_weekend"]) == {
+        "weekday",
+        "weekend",
+    }
+    assert set(report["test_reliability_diagnostics"]["by_actual_demand_quartile"]["groups"]) == {
+        "low",
+        "lower_middle",
+        "upper_middle",
+        "high",
+    }
+    assert (
+        report["test_reliability_diagnostics"]["prediction_intervals"]["estimated"]
+        is False
+    )
     assert report_path.is_file()
+
+
+def test_daily_experiment_rejects_overlapping_validation_windows(tmp_path):
+    dates = pd.date_range("2023-01-01", periods=300, freq="D")
+    values = pd.Series(np.arange(300, dtype=float), index=dates)
+
+    with pytest.raises(ValueError, match="ordered, non-overlapping"):
+        train_daily_session_experiment(
+            values,
+            experiment_id="test_daily",
+            source={"name": "fixture"},
+            target_definition="reported session energy by start date",
+            unit="kWh/day",
+            validation_windows=[
+                ("2023-08-01", "2023-08-20"),
+                ("2023-08-15", "2023-08-31"),
+            ],
+            test_start="2023-09-01",
+            test_end="2023-09-30",
+            model_path=tmp_path / "daily.joblib",
+            report_path=tmp_path / "daily.json",
+        )
