@@ -18,6 +18,7 @@ from evos_ml.api.schemas import (
     PredictionRequest,
     PredictionResponse,
 )
+from evos_ml.api.session_energy import router as session_energy_router
 from evos_ml.data_processing.mp_evdata import PROFILE_INTERVAL
 from evos_ml.training.forecasting import FEATURE_COLUMNS, build_api_features
 
@@ -35,9 +36,13 @@ async def lifespan(_: FastAPI):
 app = FastAPI(
     title="EVOS ML Engine",
     version="0.1.0",
-    description="A single-station, 15-minute MP-EVData load-forecasting experiment.",
+    description=(
+        "A 15-minute MP-EVData A1 station-load experiment with separate "
+        "source-specific daily session-energy experiments."
+    ),
     lifespan=lifespan,
 )
+app.include_router(session_energy_router)
 
 
 @lru_cache(maxsize=1)

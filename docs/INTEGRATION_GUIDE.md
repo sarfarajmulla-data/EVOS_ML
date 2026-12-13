@@ -29,8 +29,60 @@ appropriate authentication, transport security, and request controls.
 
 The API is specific to the MP-EVData A1 power artifact. Jiaxing and
 ChargePlaceScotland session-start-energy artifacts are not compatible with
-this route. If a model file is present but incompatible, application startup
-fails with an explicit error rather than serving an unrelated model.
+this route. If an A1 model file is present but incompatible, application
+startup fails with an explicit error rather than serving an unrelated model.
+
+## Separate daily session-energy routes
+
+The GridCharge and IEEE experiments have separate routes and separate model
+artifacts:
+
+- `GET /v1/session-energy/gridcharge/model` and
+  `POST /v1/session-energy/gridcharge/predict`
+- `GET /v1/session-energy/ieee/model` and
+  `POST /v1/session-energy/ieee/predict`
+
+Each prediction request requires `last_observed_date` and exactly 28
+`recent_daily_session_energy_kwh` values in chronological order. Those values
+must be consecutive daily observations from the same source and are the
+reported session kWh assigned to each source start date. Missing calendar dates
+must not be zero-filled; a request cannot bridge a source gap. The response is
+for the next calendar date and reports daily session-start energy, not station
+power or energy delivered during the day. The GridCharge and IEEE endpoints
+must not be substituted for each other or the A1 endpoint.
+
+Example for GridCharge:
+
+```js
+const response = await fetch(
+  "http://127.0.0.1:8000/v1/session-energy/gridcharge/predict",
+  {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      last_observed_date: "2025-07-31",
+      recent_daily_session_energy_kwh: last28GridChargeDailyValues,
+    }),
+  },
+);
+
+if (!response.ok) {
+  throw new Error(`Forecast service returned HTTP ${response.status}`);
+}
+
+const forecast = await response.json();
+console.log(
+  forecast.predicted_session_start_energy_kwh,
+  forecast.forecast_for,
+);
+```
+
+`last28GridChargeDailyValues` must be the 28 consecutive daily observations
+from the GridCharge series. The IEEE endpoint requires the matching IEEE
+series instead. These endpoints are research demonstrations with modest
+held-out skill, not high-accuracy operational forecasts. The artifacts are
+refit on all observed dates after their holdout evaluation; metrics remain
+based on the untouched chronological holdouts.
 
 ## Node.js example
 

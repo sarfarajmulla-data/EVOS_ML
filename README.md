@@ -17,10 +17,12 @@ weather/solar data are not treated as measured station power.
 | MP-EVData A1 | Next 15-minute station-level power (`kW`) | HGB rolling-fold MAE: `60.11 kW`; on 2025-01-01 HGB MAE `60.46 kW` vs persistence `4.12 kW` | Research baseline only; **not ready for operational use** |
 | Jiaxing post 77 | Session `kWh` associated with starts in a 15-minute bin | Test WAPE `137.46%`, R² `0.063` | Weak exploratory session-start-energy pilot |
 | ChargePlaceScotland | Recorded session-start `kWh` summed by 15-minute bin | Jan–Feb 2025 holdout: Extra Trees MAE `132.39 kWh/bin`, WAPE `16.25%`; persistence MAE `178.35 kWh/bin`, WAPE `21.89%` | Separate recorded-session-energy experiment; **not station load** |
+| GridCharge | Reported session `kWh` summed by source start date | May–July 2025 holdout: Extra Trees MAE `13,234.57 kWh/day`, WAPE `14.09%`; four-week weekday baseline MAE `13,534.65 kWh/day` | Source-specific research model; only `2.2%` better MAE than the strongest simple test baseline |
+| IEEE transactions | Reported session `kWh` summed by source start date | Jul. 25–Sep. 30, 2022 holdout: Random Forest MAE `497.56 kWh/day`, WAPE `11.83%`; four-week weekday baseline MAE `538.10 kWh/day` | Separate one-year research experiment; geography is unspecified in the CSV |
 
 These targets are not interchangeable. The MP-EVData inference API only loads
-the A1 power artifact. Scotland and Jiaxing models are saved as separate local
-artifacts and are rejected by the A1 API.
+the A1 power artifact. Session-energy routes are explicitly separate and return
+daily reported session-start energy, never station power.
 
 See [model evaluation](docs/MODEL_EVALUATION.md) for methods, splits, all
 reported metrics, and limitations; [dataset notes](docs/DATASETS.md) for
@@ -89,6 +91,32 @@ which sessions start—not interval-delivered energy or station power.
 An empty interval means no session start was recorded in the source; it does
 not prove that no real charging occurred or that every session was captured.
 
+### Additional daily session-energy experiments
+
+```bash
+python scripts/run_expanded_experiments.py
+```
+
+This reproducible command acquires checksum/revision-verified GridCharge and
+IEEE-associated Figshare data, profiles the datasets, runs three expanding
+chronological validation windows, evaluates a separate forward holdout for
+each source, then refits the selected model on all available data for its
+source-specific inference artifact. It also profiles Zenodo record 18727698
+and measures event overlap against the existing ChargePlaceScotland source
+without treating shared events as independent training data. The older
+ChargePlaceScotland archive is acquired as an overlap reference if it is not
+already present. ACN-Data remains unavailable until a registered API token is
+configured; the pipeline does not fabricate current-to-power conversions.
+
+The script writes source profiles and evaluation JSON to
+`artifacts/reports/`, and separate Joblib bundles to `artifacts/models/`.
+GridCharge session energy uses the `Consumed(kWh)` field; the IEEE experiment
+uses the publisher's `Demand` field. Both targets are aggregated by the source
+session-start calendar date. Missing calendar dates are never zero-filled.
+Their scores do not validate or improve the MP-EVData A1 kW forecast. See
+[dataset notes](docs/DATASETS.md) and [full evaluations](docs/MODEL_EVALUATION.md)
+for data-quality decisions and limitations.
+
 ### Source acquisition audit
 
 ```bash
@@ -119,6 +147,10 @@ The service binds to `127.0.0.1:8000`. Interactive OpenAPI docs are at
 | `GET /v1/model` | Model and training metadata; `/metadata` is an alias |
 | `POST /v1/predict` | One next-interval A1 forecast; `/predict` is an alias |
 | `POST /predict/batch` | Up to 100 A1 predictions |
+| `GET /v1/session-energy/gridcharge/model` | GridCharge daily session-energy model metadata |
+| `POST /v1/session-energy/gridcharge/predict` | GridCharge next-day session-start energy |
+| `GET /v1/session-energy/ieee/model` | IEEE daily session-energy model metadata |
+| `POST /v1/session-energy/ieee/predict` | IEEE next-day session-start energy |
 
 The request contract requires `station_id: "A1"`, a timezone-naive local-clock
 timestamp aligned to a 15-minute boundary, and exactly 672 consecutive
@@ -133,6 +165,16 @@ prediction routes return HTTP 503 while health remains available and reports
 `model_available: false`. A present but incompatible artifact fails
 application startup explicitly. Set `EVOS_ML_MODEL_PATH` to override the
 default `artifacts/models/mp_evdata_a1.joblib` path.
+
+The session-energy endpoints require the latest 28 consecutive daily
+session-energy observations from the matching source, in kWh and oldest first,
+plus `last_observed_date`. They forecast the next source calendar date. Do not
+send another dataset's history or fill missing source dates with zeros. These
+are experimental aggregate targets, not station-level predictions. Override
+their artifact paths with `EVOS_ML_GRIDCHARGE_MODEL_PATH` and
+`EVOS_ML_IEEE_MODEL_PATH`. All API routes are unauthenticated and bind locally
+by default; do not expose them publicly without adding appropriate access
+controls.
 
 See the [integration guide](docs/INTEGRATION_GUIDE.md) for a Node.js example.
 Use current A1-compatible measurements in requests; the API does not fetch or
@@ -170,7 +212,7 @@ metrics come only from the acquired real-data experiments.
 
 ```text
 src/evos_ml/
-  api/               A1-specific FastAPI contract and application
+  api/               A1 and separate daily session-energy API contracts
   data_processing/   MP-EVData workbook validation and profiling
   ingestion/         Source-specific acquisition, parsing, and validation
   training/          Chronological feature building and model evaluation

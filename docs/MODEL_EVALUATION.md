@@ -194,17 +194,137 @@ or that the result will generalize to other time periods or locations. It is a
 separate research experiment and has no inference route in the A1 API. The
 report is `artifacts/reports/scotland_session_start_energy.json`.
 
+## GridCharge daily session-start energy
+
+### Source and target
+
+- Hugging Face dataset `djordjebatic/GridCharge`, pinned to revision
+  `fd70bf347d6cf8596b7e45d9658cb6d3fd55b7a0`, declared CC BY 4.0.
+- All 33 raw monthly session files were acquired and verified against their
+  immutable Git blob identifiers. The source has 4,828,929 rows and 5,448 CP
+  IDs from 2022-10-01 through 2025-07-31. Exact-row deduplication removes
+  27,189 records, leaving 4,801,740.
+- The source contains 991 observed dates and 44 dates without records. There
+  are no invalid start timestamps, missing `Consumed(kWh)` values, or negative
+  energy values. The `Paid(gbp)` field has 1,466 missing values and is not used.
+- A deterministic 330-event sample across the monthly files matched 256
+  `(CP ID, Start, Consumed(kWh))` keys in the existing ChargePlaceScotland
+  archive. This is not a full-file overlap estimate, but it confirms shared
+  records; the two releases are never combined as independent training rows.
+- Target: sum of source-reported `Consumed(kWh)` for sessions assigned to their
+  source start calendar date. The timestamps are timezone-naive and the source
+  timezone is undocumented. This is session energy by start date, not energy
+  delivered during that day or measured station kW. The processed connector
+  series is not used because its energy values are estimated from nominal
+  charger power and duration.
+
+### Method and measured performance
+
+The model uses lagged daily energy, rolling means, same-weekday history, and
+calendar features from only the preceding 28 consecutive observed dates.
+Missing source dates split the series; they are neither treated as zero nor
+crossed when generating features. Three expanding validation windows (Nov–Dec
+2024, Jan–Feb 2025, and Mar–Apr 2025) select among Random Forest, Extra Trees,
+Histogram Gradient Boosting, persistence, previous-week, and four-week
+same-weekday baselines. The final holdout is May 1–July 31, 2025 (92 days).
+The holdout is evaluated as rolling one-day-ahead predictions, with each newly
+observed day available for the next forecast.
+Extra Trees has the lowest mean validation MAE at `12,935.75 kWh/day`; the
+next-best Random Forest is `13,153.58`.
+
+| Model | Test MAE (kWh/day) | RMSE (kWh/day) | WAPE | R² |
+|---|---:|---:|---:|---:|
+| Extra Trees | 13,234.57 | 21,704.35 | 14.09% | 0.119 |
+| Persistence | 18,261.57 | 33,166.40 | 19.44% | -1.058 |
+| Previous-week | 15,270.22 | 30,499.86 | 16.26% | -0.741 |
+| Four-week same-weekday mean | 13,534.65 | 22,976.61 | 14.41% | 0.012 |
+
+The selected model improves test MAE by only `2.2%` over the strongest simple
+baseline. Its monthly WAPE varies from `9.21%` in July to `20.77%` in June.
+This is modest, unstable evidence for this one aggregate source series, not a
+reliable operational forecast or a result transferable to another network.
+
+## IEEE-associated daily session-start energy
+
+### Source and target
+
+- Public IEEE PES catalogue record associated with Figshare article 22495141
+  v1, DOI [10.6084/m9.figshare.22495141.v1](https://doi.org/10.6084/m9.figshare.22495141.v1).
+- The `ChargingRecords.csv` and companion `Code.zip` were downloaded and
+  publisher-checksummed. The catalogue states CC BY 4.0, while the Figshare API
+  license field is empty; check the publisher terms before redistribution.
+- The CSV has 72,856 rows and no missing values in its 13 fields, spans
+  2021-09-30–2022-09-30, and covers 2,119 chargers and 14 location categories.
+  Its public schema does not reliably establish a city or geographic region.
+- Thirteen exact duplicate rows are removed. Validity is checked using the
+  full-second `StartDay`/`StartTime` and `EndDay`/`EndTime` fields: 17 intervals
+  end before they start and 30 have zero duration, so 47 rows are excluded.
+  Another 530 rows have equal minute-precision convenience fields; 500 of
+  those have positive second-resolution durations and are retained.
+- Target: sum of valid reported `Demand` values by source session `StartDay`,
+  interpreted as kWh based on the publisher's accompanying code. This is
+  session energy associated with starts per day, not station power or
+  energy delivered during the day.
+
+### Method and measured performance
+
+The experiment has 366 observed daily target rows. It uses the same strictly
+prior 28-day feature policy and gap handling as GridCharge, but is trained and
+evaluated independently. Random Forest, Extra Trees, Histogram Gradient
+Boosting, and the same three simple baselines are compared on April, May, and
+June 2022 expanding validation windows. Model selection uses only those
+windows. The final holdout is July 25–September 30, 2022 (68 days), evaluated
+as rolling one-day-ahead predictions with each newly observed day available
+for the next forecast.
+
+| Model | Test MAE (kWh/day) | RMSE (kWh/day) | WAPE | R² |
+|---|---:|---:|---:|---:|
+| Random Forest | 497.56 | 733.66 | 11.83% | 0.157 |
+| Persistence | 569.74 | 805.59 | 13.55% | -0.016 |
+| Previous-week | 614.69 | 923.80 | 14.62% | -0.337 |
+| Four-week same-weekday mean | 538.10 | 807.82 | 12.80% | -0.022 |
+
+Random Forest had the lowest mean validation MAE (`332.42 kWh/day`; the
+four-week baseline scored `353.88`). Its holdout MAE is `7.5%` lower than the
+best simple baseline, but the holdout is short, the source spans one year, and
+R² is only `0.157`. Treat this as a source-specific research result, not a
+high-accuracy operational model or a general regional forecast.
+
+## Zenodo 18727698 comparison and blocked ACN access
+
+The additional Zenodo release is licensed CC BY 4.0 and was checksum-verified.
+Its master contains 4,010,149 rows and 3,455 CPIDs over 2022-10-01–2025-04-30,
+with 64 dates lacking records. The derived Glasgow modeling table contains
+43,807 CPID-days for 96 CPIDs and includes daily sessions and observed weather.
+A deterministic sample of 500 events from the earlier ChargePlaceScotland
+archive matched 477 records in the new master after normalizing its serialized
+time-of-day field. The releases are therefore not counted as independent
+training data. The weather table is not used because observed daily weather is
+not necessarily available when a forecast is issued.
+
+ACN-Data's official API returned HTTP 401 without registered credentials. No
+observations were acquired and no current-to-power conversion was invented.
+After access is granted, it should be a separate EVSE-current/session
+experiment, not merged into these daily energy targets or the A1 power target.
+
 ## Reproduction and limitations
 
 Run `python scripts/run_experiment.py` for MP-EVData A1 and
 `python scripts/run_jiaxing_experiment.py` or
 `python scripts/run_scotland_experiment.py` for their separate transaction
-experiments. Each script writes a JSON report, serialized local model, and
-plots under `artifacts/`; downloaded source data and generated artifacts are
-excluded from Git.
+experiments. Run `python scripts/run_expanded_experiments.py` to acquire and
+evaluate GridCharge and IEEE independently, profile Zenodo 18727698, and
+regenerate the corresponding daily session-energy artifacts. Reports contain
+the validation scores, untouched holdout predictions and metrics. The
+serialized inference bundles are then refit on all observed dates **after**
+the holdout evaluation; the holdout does not influence model selection.
+Downloaded source data and generated artifacts are excluded from Git.
 
 Neither experiment uses weather, price, infrastructure, or another dataset as
 a feature. The MP-EVData API is only compatible with its A1 kW artifact; a
 Jiaxing session-energy model is intentionally rejected by that API. The
-Figshare records report no license, so users must check publisher terms before
-redistribution or external reuse.
+source-specific daily APIs require 28 consecutive observations from the
+matching dataset and return only reported session-start energy. Never fill
+missing dates with zeros or interpret these endpoints as station-kW forecasts.
+Some Figshare records have incomplete license metadata; check publisher terms
+before redistribution or external reuse.
