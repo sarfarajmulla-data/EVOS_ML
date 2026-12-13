@@ -1,0 +1,20 @@
+{
+  "method": "ocm-export",
+  "source_url": "https://github.com/openchargemap/ocm-export",
+  "requests_or_partitions": "data/IN (1872 files)",
+  "truncation_warning": null,
+  "source_revision": "8e3bedca48ca94807d96b2f5e7ee02cffe63ae54 2026-04-22T18:59:34+08:00",
+  "synced_at": "2026-12-13T11:12:16.954134+00:00",
+  "records_retrieved": 1872,
+  "unique_station_ids": 1872,
+  "duplicate_ids": 0,
+  "failed_records": 0,
+  "failure_examples": [],
+  "shared_coordinate_groups": 90,
+  "state_unresolved": 14,
+  "city_missing": 413,
+  "completeness_established": false,
+  "forecast_status_counts": {
+    "no_usage_data": 1872
+  }
+}

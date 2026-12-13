@@ -1,84 +1,88 @@
-# EVOS ML Engine Architecture
+# Architecture
 
-## Data flow
+EVOS_ML is a standalone Python service. It is **not connected** to the EVOS web
+application.
 
-```text
-Public source / local environment variable
-        |
-        v
-Source-specific adapters -- raw downloads and API snapshots (never edited)
-        |
-        v
-Validation and profiling reports
-        |
-        +--> MP-EVData A1 -> 15-minute station-kW experiment -> A1 API
-        +--> Jiaxing -> separate 15-minute session-start-energy experiment
-        +--> ChargePlaceScotland -> separate 15-minute session-start-energy experiment
-        +--> GridCharge -> separate daily session-start-energy experiment -> API
-        +--> IEEE transactions -> separate daily session-start-energy experiment -> API
-        +--> Zenodo, Beijing, infrastructure, weather -> profile/enrichment only
+```mermaid
+flowchart TD
+  OCM[Open Charge Map export or API] --> SYNC[scripts/sync_stations.py]
+  SYNC --> REG[(SQLite station registry)]
+  MP[MP-EVData 15-minute profiles] --> VAL[Validation: grid, gaps, units]
+  SES[MP-EVData sessions] --> ASOF[History as known at issue time]
+  ASOF --> FEAT
+  CSV[Future interval CSV with real station data] --> VAL
+  VAL --> FEAT[Features from the last 7 days]
+  FEAT --> TRAIN[scripts/train_final.py: baselines, Linear Regression, Random Forest]
+  TRAIN --> ART[(artifacts/final)]
+  ART --> API[FastAPI /v1]
+  REG --> API
+  API --> ONE[Station forecast: 4 x 15 min]
+  ONE --> NET[Eligible-station aggregate]
 ```
 
-Each adapter keeps its own source identifiers, dates, units, and access
-limitations. Raw files and generated artifacts live under `data/` and
-`artifacts/`, both ignored by Git. Where the source provides them, acquisition
-manifests record publisher checksums, dataset version, DOI, license metadata,
-and acquisition time. The source-status report distinguishes available,
-unavailable, and blocked integrations.
+## Modules
 
-Beijing, Jiaxing, ChargePlaceScotland, GridCharge, IEEE, India, Open Charge
-Map, NASA POWER, and PVGIS data are not joined with the MP-EVData table.
-Jiaxing, ChargePlaceScotland, GridCharge, and IEEE have distinct
-session-start-energy experiments, not power forecasts. Sampled event overlap
-between ChargePlaceScotland and GridCharge/Zenodo is documented; those sources
-are not treated as independent training rows. A shared city name is not proof
-that two stations, chargers, or coordinates are the same physical asset.
+| Path (under `src/evos_ml/`) | Job |
+|---|---|
+| `ingestion/open_charge_map.py` | Read the OCM export, or page the OCM API by ascending ID |
+| `registry.py` | Station table, source mappings, eligibility status, sync reports |
+| `data_processing/mp_evdata.py` | Read the MP-EVData workbook |
+| `data_processing/sessions.py` | History as known at issue time, from session records |
+| `data_processing/intervals.py` | Generic `station_id,timestamp,power_kw` CSV, kWh conversion, time zones, gaps |
+| `training/multi_horizon.py` | Features, baselines, models, evaluation |
+| `forecaster.py` | Load the model, check eligibility, predict, aggregate |
+| `api/forecast_routes.py` | `/v1` endpoints |
 
-## Forecast experiment
+Earlier experiments (`training/forecasting.py`, `training/daily_sessions.py`,
+their routes and scripts) are kept for reproducibility and are not used by the
+final forecaster. `/predict`, `/v1/predict` and `/metadata` are marked
+deprecated. `/v1/model` now describes the final model.
 
-The current experimental model is specific to MP-EVData station A1. Source
-profile values are checked and filtered to 2024, then transformed into a
-one-step-ahead data table. Features only use historical load or the target
-timestamp's known calendar position. Candidate selection uses three
-expanding-window chronological validation folds. A single later date is
-reported as a limited forward diagnostic and is not used for model selection;
-it does not yet establish operational accuracy.
+## Station identity
 
-The selected estimator and its provenance are stored together in one local
-Joblib bundle. Only locally produced, trusted model files should be loaded:
-Joblib files can execute code when loaded and must never be accepted from
-untrusted users.
+* India registry IDs are `evos-in-<OCM ID>`.
+* Research stations are `mpev:A1` and so on. They are in Shanghai and are never
+  mapped to an Indian station.
+* A source station is linked to a registry station only through
+  `source_mappings`. A link is `unresolved` unless someone records written
+  evidence; names, operators, coordinates or power ratings are never enough.
 
-## API lifecycle
+## Endpoints
 
-`scripts/start_api.py` loads local environment settings and starts Uvicorn.
-FastAPI loads an existing model during application startup and keeps one cached
-bundle for requests. If no trained artifact exists, the service stays available
-for health checks but prediction/metadata requests return HTTP 503; it never
-substitutes a fabricated forecast.
+| Endpoint | Returns |
+|---|---|
+| `GET /health` | Service and model availability |
+| `GET /v1/model` | Model metadata |
+| `GET /v1/stations`, `/v1/stations/{id}` | Registry records and eligibility |
+| `POST /v1/forecast/station` | Four predictions for one station |
+| `POST /v1/forecast/batch` | Up to 100 stations; each succeeds or fails separately |
+| `POST /v1/forecast/network` | Sum of eligible forecasts for `india` (optionally state/city) or `research` |
+| `GET /v1/coverage` | Registry and forecast coverage |
+| `GET /v1/evaluation` | The evaluation report saved with the model |
 
-`GET /health` reports service liveness, A1 model-loaded state, and
-availability/version for the separate GridCharge and IEEE artifacts.
-`GET /v1/model` (also available as `/metadata`) returns the selected model and provenance.
-`POST /v1/predict` (also `/predict`) accepts one A1 history, while
-`POST /predict/batch` accepts up to 100. A missing model leaves the health
-route available and makes prediction/metadata routes return HTTP 503. A
-present but incompatible artifact fails application startup rather than being
-silently replaced. The service binds to localhost by default and has no
-authentication; it must not be exposed to untrusted networks without
-additional security controls.
+A request carries exactly 672 timestamps and 672 kW values, oldest first, each
+timestamp being the **start** of a finished 15-minute interval. Errors come back
+as `{"detail": {"code": ..., "message": ...}}`: `unknown_station` (404),
+`model_unavailable` and `invalid_artifact` (503), and 422 for
+`insufficient_history`, `missing_intervals`, `invalid_timestamp`,
+`invalid_value` (including `NaN`), `invalid_units`, `implausible_value`,
+`no_usage_data`, `mapping_unverified`, `model_not_validated`,
+`misaligned_timestamps` and `duplicate_station`. Wrong JSON shapes are rejected
+by request validation.
 
-The A1 request supplies one timestamp per each of its 672 values; the API
-checks that timestamps are consecutive and the final one matches
-`last_observed_at`. GridCharge and IEEE requests supply 28 date/value objects;
-the API rejects gaps, duplicates, reversed dates, or an end date different
-from `last_observed_date`. These checks validate submitted chronology, not the
-provenance of telemetry/transactions.
+Timestamps are station-local clock time. Indian stations may send offsets, which
+are converted to IST; research stations have no declared zone, so offsets are
+refused. History above five times a station's largest training value is rejected.
 
-## Future Node.js connection
+The unit check only rejects values above 50,000 kW. A watt value below that
+limit cannot be told apart from a large kW value; send kW.
 
-The future Node.js backend can call the service over HTTP as documented in the
-[integration guide](./INTEGRATION_GUIDE.md). The ML service only forecasts
-load; EVOS's deterministic operational engine must still enforce physical,
-availability, and safety constraints. No Node.js project files are imported
-or modified here.
+## Relation to the EVOS application
+
+The app's forecast screen currently relabels its own simulation
+(`profile-baseline 0.1 (not a trained model)`). Its scheduling and energy engine
+models **one depot**. A network total from this service is a different quantity
+and must not be fed into one site's dispatch unless the forecast stations are
+verified to belong to that site. The app's forecast covers a 24-hour day and
+site load plus solar; this service covers one hour of station charging load.
+Connecting them is future work.
