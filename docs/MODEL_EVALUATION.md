@@ -76,6 +76,19 @@ day and two aligned stations. They do not establish generalization to another
 city, a different year or operating regime, or reliable performance across
 multiple future dates.
 
+### A1-only sensitivity check
+
+After the pooled experiment had been evaluated, the training run was repeated
+using A1 history only. This is a post-hoc sensitivity check, not an independent
+test or a basis for changing the selected model. Its Histogram Gradient
+Boosting candidate had mean rolling-fold MAE `60.70 kW`, slightly worse than
+the pooled experiment's `60.11 kW`. On the same single forward day, the A1-only
+model's MAE was `54.23 kW`, compared with `60.46 kW` for the pooled model and
+`4.12 kW` for persistence. The A1-only model therefore also failed to beat the
+baseline. Since the holdout had already been used to evaluate the pooled
+experiment, this comparison must not be interpreted as a fresh model-selection
+result or evidence of improved generalization.
+
 ## Jiaxing charging-post 77 session-start energy pilot
 
 ### Source and target
