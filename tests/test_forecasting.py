@@ -4,6 +4,7 @@ import pytest
 
 from evos_ml.training.forecasting import (
     FEATURE_COLUMNS,
+    bound_load_predictions,
     build_api_features,
     build_supervised_frame,
     chronological_split,
@@ -54,3 +55,11 @@ def test_supervised_features_reject_irregular_intervals():
     values = pd.Series(np.arange(len(index), dtype=float), index=index)
     with pytest.raises(ValueError, match="regular 15-minute"):
         build_supervised_frame(values)
+
+
+def test_model_predictions_use_the_api_output_bounds():
+    assert bound_load_predictions(np.array([-1.0, 100.0, 5001.0])).tolist() == [
+        0.0,
+        100.0,
+        5000.0,
+    ]

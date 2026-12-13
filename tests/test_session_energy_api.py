@@ -1,4 +1,5 @@
 import asyncio
+from datetime import date, timedelta
 
 import httpx
 
@@ -20,7 +21,13 @@ class NonFiniteSessionEnergyModel:
 def _request_body():
     return {
         "last_observed_date": "2024-01-28",
-        "recent_daily_session_energy_kwh": [float(value) for value in range(28)],
+        "recent_observations": [
+            {
+                "date": (date(2024, 1, 1) + timedelta(days=offset)).isoformat(),
+                "session_start_energy_kwh": float(offset),
+            }
+            for offset in range(28)
+        ],
     }
 
 
@@ -60,14 +67,46 @@ def test_gridcharge_daily_energy_endpoint_uses_its_separate_model(monkeypatch):
     assert response.json()["unit"] == "kWh/day"
 
 
-def test_session_energy_endpoint_requires_complete_finite_history():
+def test_session_energy_endpoint_requires_complete_history():
     async def request():
         transport = httpx.ASGITransport(app=main.app)
         async with httpx.AsyncClient(
             transport=transport, base_url="http://test"
         ) as client:
             body = _request_body()
-            body["recent_daily_session_energy_kwh"] = [0.0] * 27
+            body["recent_observations"] = body["recent_observations"][:-1]
+            return await client.post(
+                "/v1/session-energy/ieee/predict", json=body
+            )
+
+    response = asyncio.run(request())
+    assert response.status_code == 422
+
+
+def test_session_energy_endpoint_rejects_gapped_or_misordered_history():
+    async def request():
+        transport = httpx.ASGITransport(app=main.app)
+        async with httpx.AsyncClient(
+            transport=transport, base_url="http://test"
+        ) as client:
+            body = _request_body()
+            body["recent_observations"][12]["date"] = "2024-01-15"
+            return await client.post(
+                "/v1/session-energy/ieee/predict", json=body
+            )
+
+    response = asyncio.run(request())
+    assert response.status_code == 422
+
+
+def test_session_energy_endpoint_rejects_non_finite_energy():
+    async def request():
+        transport = httpx.ASGITransport(app=main.app)
+        async with httpx.AsyncClient(
+            transport=transport, base_url="http://test"
+        ) as client:
+            body = _request_body()
+            body["recent_observations"][0]["session_start_energy_kwh"] = -1.0
             return await client.post(
                 "/v1/session-energy/ieee/predict", json=body
             )

@@ -36,6 +36,8 @@ FEATURE_COLUMNS = [
 ]
 FORECAST_INTERVAL = pd.Timedelta(minutes=15)
 RANDOM_STATE = 42
+MIN_PREDICTION_KW = 0.0
+MAX_PREDICTION_KW = 5000.0
 MODEL_CONFIG = {
     "n_estimators": 200,
     "min_samples_leaf": 2,
@@ -76,6 +78,19 @@ HGB_SEARCH_CONFIGS = [
     )
 ]
 ROLLING_VALIDATION_FRACTIONS = ((0.45, 0.55), (0.60, 0.70), (0.75, 0.85))
+
+
+def bound_load_predictions(predictions: np.ndarray) -> np.ndarray:
+    """Apply the same physical output bounds used by the prediction API."""
+    return np.clip(
+        np.asarray(predictions, dtype=float),
+        MIN_PREDICTION_KW,
+        MAX_PREDICTION_KW,
+    )
+
+
+def bound_load_prediction(prediction: float) -> float:
+    return float(np.clip(prediction, MIN_PREDICTION_KW, MAX_PREDICTION_KW))
 
 
 def _new_regressor(name: str, config: dict[str, Any] | None = None):
@@ -331,7 +346,9 @@ def train_experiment(
             fold_metrics[model_name].append(
                 _metrics(
                     fold_validation["target"],
-                    candidate.predict(fold_validation[feature_columns]),
+                    bound_load_predictions(
+                        candidate.predict(fold_validation[feature_columns])
+                    ),
                     metric_unit_key,
                 )
             )
@@ -340,7 +357,9 @@ def train_experiment(
             candidate.fit(training[feature_columns], training["target"])
             score = _metrics(
                 fold_validation["target"],
-                candidate.predict(fold_validation[feature_columns]),
+                bound_load_predictions(
+                    candidate.predict(fold_validation[feature_columns])
+                ),
                 metric_unit_key,
             )
             hgb_fold_mae[config_index].append(float(score[mae_key]))
@@ -379,7 +398,7 @@ def train_experiment(
         candidates[model_name] = candidate
         validation_scores[model_name] = _metrics(
             validation["target"],
-            candidate.predict(validation[feature_columns]),
+            bound_load_predictions(candidate.predict(validation[feature_columns])),
             metric_unit_key,
         )
     selected_model = min(selection_scores, key=lambda name: selection_scores[name])
@@ -399,7 +418,9 @@ def train_experiment(
         target_only_model.fit(train[feature_columns], train["target"])
         target_only_score = _metrics(
             validation["target"],
-            target_only_model.predict(validation[feature_columns]),
+            bound_load_predictions(
+                target_only_model.predict(validation[feature_columns])
+            ),
             metric_unit_key,
         )
         related_station_validation_control = {
@@ -456,7 +477,9 @@ def train_experiment(
             for name, values in test_predictions.items()
         }
         if selected_model in MODEL_CONFIGS:
-            test_predictions[selected_model] = model.predict(test[feature_columns])
+            test_predictions[selected_model] = bound_load_predictions(
+                model.predict(test[feature_columns])
+            )
             test_scores[selected_model] = _metrics(
                 test["target"], test_predictions[selected_model], metric_unit_key
             )
@@ -505,8 +528,8 @@ def train_experiment(
                 "previous_day_seasonal": related_frame["lag_96"].to_numpy(),
             }
             if selected_model in MODEL_CONFIGS:
-                related_predictions[selected_model] = model.predict(
-                    related_frame[feature_columns]
+                related_predictions[selected_model] = bound_load_predictions(
+                    model.predict(related_frame[feature_columns])
                 )
             related_holdout_metrics[related_id] = {
                 name: _metrics(related_frame["target"], values, metric_unit_key)
@@ -533,7 +556,9 @@ def train_experiment(
         for model_name, candidate in candidates.items():
             if model_name == selected_model:
                 candidate = model
-            test_predictions[model_name] = candidate.predict(test[feature_columns])
+            test_predictions[model_name] = bound_load_predictions(
+                candidate.predict(test[feature_columns])
+            )
             test_scores[model_name] = _metrics(
                 test["target"], test_predictions[model_name], metric_unit_key
             )
@@ -547,13 +572,17 @@ def train_experiment(
         "model": model,
         "selected_model": selected_model,
         "station_id": station_id,
-        "model_version": "0.1.0",
+        "model_version": "0.2.0",
         "trained_at_utc": datetime.now(UTC).isoformat(),
         "experiment_id": experiment_id,
         "target": target,
         "unit": unit,
         "forecast_horizon_minutes": 15,
         "feature_columns": feature_columns,
+        "prediction_output_bounds_kw": {
+            "minimum": MIN_PREDICTION_KW,
+            "maximum": MAX_PREDICTION_KW,
+        },
         "training_data": {
             "dataset": dataset_name,
             "doi": source_manifest["doi"],

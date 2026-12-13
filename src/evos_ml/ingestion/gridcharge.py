@@ -152,7 +152,7 @@ def acquire_gridcharge_sessions(
 
 
 def build_gridcharge_daily_targets(
-    session_files: list[Path],
+    session_files: list[Path], *, revision: str = REVISION
 ) -> tuple[pd.DataFrame, dict[str, object]]:
     """Deduplicate exact session rows and aggregate reported energy by start date."""
     if not session_files:
@@ -275,7 +275,7 @@ def build_gridcharge_daily_targets(
     report: dict[str, object] = {
         "source": "GridCharge",
         "repository": f"https://huggingface.co/datasets/{REPOSITORY}",
-        "revision": REVISION,
+        "revision": revision,
         "license": LICENSE,
         "source_rows": row_count,
         "exact_duplicate_rows_removed": seen_duplicate_rows,

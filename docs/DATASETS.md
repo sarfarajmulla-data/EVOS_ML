@@ -76,7 +76,9 @@ to MP-EVData station kW.
 
 The GridCharge and IEEE daily session-energy experiments, along with the
 profile-only Zenodo 18727698 comparison, are reproduced by
-`python scripts/run_expanded_experiments.py`. The command acquires the public
+`python scripts/run_expanded_experiments.py --output-root artifacts/audit_runs/<new-run>`.
+Choose a new output root for each run; the runner refuses to overwrite existing
+reports/models. The command acquires the public
 source files and the earlier ChargePlaceScotland archive used for overlap
 checks, records version/checksum evidence, profiles quality and missing dates,
 then trains and evaluates the two supported targets independently.

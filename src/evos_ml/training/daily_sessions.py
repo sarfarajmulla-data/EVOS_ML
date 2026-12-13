@@ -173,6 +173,77 @@ def _metrics(actual: np.ndarray, predicted: np.ndarray) -> dict[str, float | Non
     }
 
 
+def _reliability_diagnostics(
+    index: pd.DatetimeIndex,
+    actual: np.ndarray,
+    predictions: dict[str, np.ndarray],
+) -> dict[str, Any]:
+    by_weekpart: dict[str, Any] = {}
+    weekend = index.day_of_week >= 5
+    for label, mask in (("weekday", ~weekend), ("weekend", weekend)):
+        if mask.any():
+            by_weekpart[label] = {
+                "rows": int(mask.sum()),
+                "models": {
+                    name: _metrics(actual[mask], predicted[mask])
+                    for name, predicted in predictions.items()
+                },
+            }
+
+    demand_quartiles: dict[str, Any] = {}
+    quartile_labels = ["low", "lower_middle", "upper_middle", "high"]
+    quartiles = pd.qcut(
+        pd.Series(actual).rank(method="first"),
+        q=4,
+        labels=quartile_labels,
+    )
+    for label in quartile_labels:
+        mask = quartiles.to_numpy() == label
+        if mask.any():
+            demand_quartiles[label] = {
+                "rows": int(mask.sum()),
+                "actual_min": float(actual[mask].min()),
+                "actual_max": float(actual[mask].max()),
+                "models": {
+                    name: _metrics(actual[mask], predicted[mask])
+                    for name, predicted in predictions.items()
+                },
+            }
+
+    error_distribution: dict[str, Any] = {}
+    for name, predicted in predictions.items():
+        errors = predicted - actual
+        absolute_errors = np.abs(errors)
+        error_distribution[name] = {
+            "mean_error": float(errors.mean()),
+            "median_error": float(np.median(errors)),
+            "median_absolute_error": float(np.median(absolute_errors)),
+            "p90_absolute_error": float(np.quantile(absolute_errors, 0.90)),
+            "p95_absolute_error": float(np.quantile(absolute_errors, 0.95)),
+            "maximum_absolute_error": float(absolute_errors.max()),
+        }
+
+    return {
+        "by_weekday_or_weekend": by_weekpart,
+        "by_actual_demand_quartile": {
+            "grouping_method": (
+                "Rank-based quartiles of the final-test actuals; descriptive only, "
+                "not used for model selection."
+            ),
+            "groups": demand_quartiles,
+        },
+        "error_distribution": error_distribution,
+        "prediction_intervals": {
+            "estimated": False,
+            "reason": (
+                "No calibrated prediction intervals are reported: the available "
+                "source-specific holdouts are short and do not establish stable "
+                "coverage across seasons or operating regimes."
+            ),
+        },
+    }
+
+
 def train_daily_session_experiment(
     series: pd.Series,
     *,
@@ -186,7 +257,7 @@ def train_daily_session_experiment(
     model_path: Path,
     report_path: Path,
 ) -> dict[str, Any]:
-    """Select by rolling pre-test validation, then score one untouched holdout."""
+    """Select on pre-test validation; do not select on the final holdout."""
     frame = build_daily_supervised_frame(series)
     start = pd.Timestamp(test_start)
     end = pd.Timestamp(test_end)
@@ -215,16 +286,26 @@ def train_daily_session_experiment(
     fold_scores: dict[str, list[dict[str, Any]]] = {
         name: [] for name in [*model_names, *_baseline_predictions(pretest).keys()]
     }
+    previous_validation_end: pd.Timestamp | None = None
     for fold_number, (window_start, window_end) in enumerate(validation_windows, 1):
         validation_start = pd.Timestamp(window_start)
         validation_end = pd.Timestamp(window_end)
         if (
             validation_start.tzinfo is not None
             or validation_end.tzinfo is not None
+            or validation_start != validation_start.normalize()
+            or validation_end != validation_end.normalize()
             or validation_start > validation_end
             or validation_end >= start
+            or (
+                previous_validation_end is not None
+                and validation_start <= previous_validation_end
+            )
         ):
-            raise ValueError("Validation windows must precede the final test window")
+            raise ValueError(
+                "Validation windows must be ordered, non-overlapping calendar "
+                "dates before the final test window"
+            )
         validation = pretest.loc[validation_start:validation_end]
         expected_dates = pd.date_range(validation_start, validation_end, freq="D")
         if not validation.index.equals(expected_dates):
@@ -260,6 +341,7 @@ def train_daily_session_experiment(
                     **_metrics(validation["target"].to_numpy(), predicted),
                 }
             )
+        previous_validation_end = validation_end
 
     if not validation_windows:
         raise ValueError("At least one chronological validation window is required")
@@ -278,11 +360,32 @@ def train_daily_session_experiment(
         predicted = _baseline_predictions(test)[selected_name]
 
     actual = test["target"].to_numpy(dtype=float)
+    candidate_predictions: dict[str, np.ndarray] = {}
+    for name in model_names:
+        if name == selected_name and selected_model is not None:
+            candidate = selected_model
+        else:
+            candidate = _new_regressor(name)
+            candidate.fit(pretest[FEATURE_COLUMNS], pretest["target"])
+        candidate_predictions[name] = np.maximum(
+            0.0, candidate.predict(test[FEATURE_COLUMNS])
+        )
+    predicted = (
+        candidate_predictions[selected_name]
+        if selected_name in candidate_predictions
+        else predicted
+    )
+    baseline_predictions = _baseline_predictions(test)
+    all_test_predictions = {**baseline_predictions, **candidate_predictions}
     test_metrics = {
         "selected_model": _metrics(actual, predicted),
+        "candidate_models": {
+            name: _metrics(actual, values)
+            for name, values in candidate_predictions.items()
+        },
         "baselines": {
             name: _metrics(actual, values)
-            for name, values in _baseline_predictions(test).items()
+            for name, values in baseline_predictions.items()
         },
         "by_month": {},
     }
@@ -292,7 +395,11 @@ def train_daily_session_experiment(
             "selected_model": _metrics(actual[positions], predicted[positions]),
             "baselines": {
                 name: _metrics(actual[positions], values[positions])
-                for name, values in _baseline_predictions(test).items()
+                for name, values in baseline_predictions.items()
+            },
+            "candidate_models": {
+                name: _metrics(actual[positions], values[positions])
+                for name, values in candidate_predictions.items()
             },
             "rows": int(positions.sum()),
         }
@@ -339,14 +446,26 @@ def train_daily_session_experiment(
             "was_used_for_model_selection": False,
         },
         "test_metrics": test_metrics,
+        "test_reliability_diagnostics": _reliability_diagnostics(
+            test.index, actual, all_test_predictions
+        ),
         "test_predictions": [
             {
                 "date": date.date().isoformat(),
                 "actual": float(actual_value),
                 "predicted": float(predicted_value),
+                "error": float(predicted_value - actual_value),
+                "candidate_predictions": {
+                    name: float(values[position])
+                    for name, values in candidate_predictions.items()
+                },
+                "candidate_errors": {
+                    name: float(values[position] - actual_value)
+                    for name, values in candidate_predictions.items()
+                },
             }
-            for date, actual_value, predicted_value in zip(
-                test.index, actual, predicted, strict=True
+            for position, (date, actual_value, predicted_value) in enumerate(
+                zip(test.index, actual, predicted, strict=True)
             )
         ],
         "interpretation_limit": (

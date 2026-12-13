@@ -52,6 +52,18 @@ def test_gridcharge_exact_duplicates_are_removed_without_zero_filling(tmp_path):
     assert report["source_missing_calendar_dates"] == ["2024-01-02"]
 
 
+def test_gridcharge_profile_uses_the_requested_source_revision(tmp_path):
+    source = tmp_path / "sessions.csv"
+    pd.DataFrame(
+        [_gridcharge_row("2024-01-01 10:00:00", "CP-1")],
+        columns=GRIDCHARGE_COLUMNS,
+    ).to_csv(source, index=False)
+
+    _, report = build_gridcharge_daily_targets([source], revision="test-revision")
+
+    assert report["revision"] == "test-revision"
+
+
 def test_gridcharge_overlap_check_normalizes_the_scotland_timestamp(tmp_path):
     rows = [
         _gridcharge_row("2024-01-01 10:00:00", "CP-1"),

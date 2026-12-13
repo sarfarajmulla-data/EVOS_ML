@@ -65,3 +65,29 @@ The API requires the latest 672 measured A1 intervals (seven days) because the
 feature set includes a week lag. It returns one 15-minute forecast. It cannot
 predict for another station, infer battery state, report availability, schedule
 charging, or guarantee grid safety.
+
+## Separate daily session-energy experiments
+
+GridCharge and IEEE are independent daily targets. Each model forecasts the sum
+of source-reported session kWh assigned to the date a session starts. This is
+not the day's delivered energy or station power. The model's inputs use the
+previous 28 consecutive daily target values: lags at 1, 7, 14, 21, and 28 days,
+7- and 28-day means, a four-week same-weekday mean, and calendar encodings.
+That feature design is why the daily API requires 28 values rather than an
+arbitrary shorter history.
+
+Missing dates split the training time series; the model never treats a date
+missing from the source as zero. The API accepts 28 explicit date/value
+observations and checks their order, continuity, and end date before feature
+construction. This verifies the submitted timestamps, but cannot independently
+prove that a caller's values came from the dataset. On the existing final
+holdouts, GridCharge's selected model only narrowly beats the strongest simple
+baseline, while IEEE's selected Random Forest has modest skill and loses to an
+Extra Trees candidate on retrospective test metrics. The selected model is not
+changed based on those holdout comparisons.
+
+The evaluation reports include errors over time, month and weekday/weekend
+metrics, and rank-based low-to-high demand groups. These groups describe
+holdout behavior and are not used in model selection. No prediction intervals
+are claimed: the available data does not yet support calibrated coverage
+across future seasons and regimes.

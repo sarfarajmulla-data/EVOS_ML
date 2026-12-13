@@ -20,3 +20,4 @@ dist/
 /artifacts/models/
 /artifacts/metrics/
 /artifacts/reports/
+/artifacts/audit_runs/
